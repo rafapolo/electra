@@ -1,0 +1,29 @@
+name: Testes
+
+# o deploy já roda os testes antes de publicar; este cobre pull request e push que o deploy ignora
+# (mudança só no pipeline Python)
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'pipeline/*.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest==9.1.1 playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium-headless-shell
+      - run: python -m pytest tests -q

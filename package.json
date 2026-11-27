@@ -5,6 +5,7 @@
   "scripts": {
     "dados": "cd pipeline && python3 monta_pagina.py",
     "build": "bun scripts/build.js",
+    "test": "python3 -m pytest tests -q",
     "dev": "bunx serve dist -l 3000"
   },
   "devDependencies": {

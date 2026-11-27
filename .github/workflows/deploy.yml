@@ -39,6 +39,14 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
       - run: bun install --frozen-lockfile
+      # testes antes do build: dado com hash errado, chave sem inglês, tour acima de 2 min, nome de
+      # morador num agregado ou mapa torto no celular não chegam ao ar
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest==9.1.1 playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium-headless-shell
+      - run: python -m pytest tests -q
       # os dados já vêm embutidos no index.html versionado: o build só minifica
       - run: bun run build
       - uses: actions/configure-pages@v6

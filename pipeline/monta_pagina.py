@@ -7,9 +7,21 @@ from pathlib import Path
 S = Path(__file__).parent
 
 
+try:  # zopfli escreve o mesmo gzip que o navegador já abre, ~5% menor (como no cantography)
+    from zopfli.gzip import compress as _zopfli
+
+    def comprime(cru):
+        return _zopfli(cru, numiterations=15)
+except ImportError:
+    print("  (sem zopfli: gzip -9; pip install zopfli)")
+
+    def comprime(cru):
+        return gzip.compress(cru, 9, mtime=0)
+
+
 def embutir(nome):
     cru = (S / nome).read_bytes()
-    gz = gzip.compress(cru, 9)
+    gz = comprime(cru)
     b64 = base64.b64encode(gz).decode()
     print(f"  {nome}: {len(cru) / 1e3:,.0f} kB -> gz {len(gz) / 1e3:,.0f} -> base64 {len(b64) / 1e3:,.0f}")
     return b64

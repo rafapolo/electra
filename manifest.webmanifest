@@ -1,0 +1,16 @@
+{
+    "name": "Electra — a energia elétrica do Brasil",
+    "short_name": "Electra",
+    "description": "Usinas, transmissão, subestações, geração distribuída e a operação do sistema elétrico brasileiro.",
+    "lang": "pt-BR",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#0b0e12",
+    "theme_color": "#14181f",
+    "icons": [
+        { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+        { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+        { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    ]
+}

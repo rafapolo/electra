@@ -1,0 +1,50 @@
+name: Publica no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    # o que nunca chega ao dist/: um deploy renomeia o cache do service worker, e um push
+    # só de documentação faria todo visitante baixar a página de novo
+    paths-ignore:
+      - '**.md'
+      - 'tasks/**'
+      - 'pipeline/*.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# um push novo cancela o deploy anterior em vez de esperar na fila
+concurrency:
+  group: "pages-${{ github.ref_name }}"
+  cancel-in-progress: true
+
+jobs:
+  # um job só: um segundo esperaria um runner só para publicar
+  publica:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+      - run: bun install --frozen-lockfile
+      # os dados já vêm embutidos no index.html versionado: o build só minifica
+      - run: bun run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          retention-days: 3
+      - id: deployment
+        uses: actions/deploy-pages@v5

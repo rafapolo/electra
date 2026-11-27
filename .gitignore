@@ -1,4 +1,5 @@
+dist/
+node_modules/
+pipeline/__pycache__/
 pipeline/*.json
 pipeline/*.json.gz
-pipeline/__pycache__/
-node_modules/

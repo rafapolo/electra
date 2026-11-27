@@ -1,0 +1,14 @@
+{
+  "name": "electra",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dados": "cd pipeline && python3 monta_pagina.py",
+    "build": "bun scripts/build.js",
+    "dev": "bunx serve dist -l 3000"
+  },
+  "devDependencies": {
+    "html-minifier-terser": "7.2.0",
+    "terser": "5.48.0"
+  }
+}

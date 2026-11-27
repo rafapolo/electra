@@ -1,6 +1,6 @@
 # Tour: de onde vem cada número
 
-Conferido em 2026-11-27. Primeira via: os JSON do pipeline (`pipeline/*.json`, os mesmos que a
+Conferido em 2026-11-27. Roteiro reordenado no mesmo dia para a narrativa de flexibilidade (oferta variável → corte → risco de preço → geração atrás do medidor → C&I): as cenas `belo-monte`, `itaipu`, `sol` e `isolados` saíram do roteiro (as linhas abaixo ficam como registro). Frases de enquadramento sem número ("Oferta variável pede flexibilidade", "a diferença é um problema de flexibilidade") são leitura, não dado. Primeira via: os JSON do pipeline (`pipeline/*.json`, os mesmos que a
 página embute). Segunda via: SQL direto no lake (`-readonly`), por outra consulta. Só as câmeras
 se ajustam olhando capturas; número ou frase novos precisam passar pelas duas vias e entrar aqui.
 
@@ -15,6 +15,7 @@ se ajustam olhando capturas; número ou frase novos precisam passar pelas duas v
 | sol | 23,8 GW; MG 8,8 GW | `usinas.json`: UFV 23,82–23,84 GW; MG 8,78 | SIGA UFV por UF: MG 8,78, BA 3,22 |
 | matriz | 2005: 92% água; 2025: 58%, vento + sol 30% | `sin.json` (média dos meses): 2005 hid 92,5%; 2025 hid 57,7%, eol 16,4 + sol 13,1 | ONS balanço SIN, soma das horas: 2005 92,4%; 2025 57,7%, eólica + solar 29,6% |
 | seca-2021 | reservatórios a 24%; CMO R$ 2.734/MWh em ago/2021, o maior da série | `sin.json`: EAR SIN no fim de set/2021 24,2%; CMO máximo de todos os subsistemas 2.733,9 em 2021-08 | ONS `ear_subsistema_di`: mínimo diário de 2021 23,6%; `cmo_se` SE ago/2021 2.734. O EAR mais baixo da série é out/2017 (17,8%): por isso a frase não diz "pior seca" |
-| telhados | 4,69 mi sistemas, 54,4 GW, o dobro de Belo Monte + Tucuruí + Itaipu (26,8 GW); Brasília 581 MW | `gd.json`: 4.691.675 (7 municípios sem sede ficam fora, 791 instalações), 54,37 GW; Brasília 581 MW | GD direto: 4.692.466 linhas, 54,38 GW, maior município Brasília 581 MW |
+| telhados | 4,69 mi sistemas, 54,4 GW, o dobro de Belo Monte + Tucuruí + Itaipu (26,8 GW) | `gd.json`: 4.691.675 (7 municípios sem sede ficam fora, 791 instalações), 54,37 GW | GD direto: 4.692.466 linhas, 54,38 GW. Belo Monte 11,23 + Tucuruí 8,54 + Itaipu (parte brasileira) 7,0 = 26,8 GW |
+| c-i | comércio + indústria: 18,2 GW em 480 mil sistemas | `gd.json` (`ci`, `kwci`, de 2026-11-27): 479.508 sistemas, 18,18 GW nas sedes | GD por `DscClasseConsumo`: Comercial 422.369 / 14,44 GW + Industrial 57.207 / 3,74 GW = 479.576 / 18,18 GW. MG lidera (2,97 GW) |
 | isolados | Portel: 5.708 casas com painel próprio, cadastradas como usina | `usinas.json`: agregado de Portel `q` = 5.708 | SIGA: ≤ 10 kW, regime "(REG)", município Portel - PA: 5.708 |
 | planejado | 433 linhas, 33.782 km | `rede.json`: 433 traçados planejados, 33.781 km somando `km` | EPE `linhas_transmissao_planejada`: 433, 33.782 km pela geometria (a coluna `extensao` mistura metros e km) |

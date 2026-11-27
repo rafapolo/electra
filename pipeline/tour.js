@@ -117,6 +117,7 @@
     progresso(TOUR.dur);
     Som.cena(c.id);
     poeCamadas(c);
+    map.setPaintProperty('gd', 'circle-radius', raioMW(0.9, c.gd === 'ci' ? 'mwci' : 'mw'));
     marca(realceDe(c));
     poeLugar(c);
     await poePainel(c);
@@ -187,6 +188,7 @@
     marca(null);
     map.setPaintProperty('sel-lt', 'line-width', 4); map.setPaintProperty('sel-lt', 'line-opacity', 0.55); pinta();
     map.setPaintProperty('usinas', 'circle-radius', raioMW(0.42));
+    map.setPaintProperty('gd', 'circle-radius', raioMW(0.9));
     map.easeTo({ ...s.cam, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 900 });
     if (s.atual) abre(s.atual.tipo, s.atual.i, false);
     try { const u = new URL(location.href); u.searchParams.delete('tour'); history.replaceState(null, '', u); } catch (e) {}

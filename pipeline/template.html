@@ -554,7 +554,7 @@
     preencheTotais();
     const ord = [...GD.m.keys()].sort((a, b) => GD.kw[b] - GD.kw[a]);
     map.getSource('gd')?.setData({ type: 'FeatureCollection', features: ord.map(i => ({
-      type: 'Feature', id: i, properties: { i, mw: GD.kw[i] / 1000 },
+      type: 'Feature', id: i, properties: { i, mw: GD.kw[i] / 1000, mwci: (GD.kwci?.[i] || 0) / 1000 },
       geometry: { type: 'Point', coordinates: [GD.lon[i], GD.lat[i]] } })) });
     GD.m.forEach((_, i) => indice.push({ t: 'gd', i, k: norm(GD.nome[i]), peso: GD.kw[i], rot: GD.nome[i] + ' (' + GD.uf[i] + ')', sub: () => t('buscaMun') + ' ' + potencia(GD.kw[i]) }));
     return GD;
@@ -578,10 +578,10 @@
     'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.35, 'atmosphere-blend': 0 });
 
   // raio ∝ √potência, com teto de 60 px: de perto, Belo Monte cobriria a tela
-  const raioMW = (k) => ['interpolate', ['exponential', 2], ['zoom'],
-    3, ['min', 60, ['max', 1.2, ['*', k * 0.55, ['sqrt', ['get', 'mw']]]]],
-    6, ['min', 60, ['max', 2, ['*', k * 1.1, ['sqrt', ['get', 'mw']]]]],
-    10, ['min', 60, ['max', 4, ['*', k * 3.5, ['sqrt', ['get', 'mw']]]]]];
+  const raioMW = (k, campo = 'mw') => ['interpolate', ['exponential', 2], ['zoom'],
+    3, ['min', 60, ['max', 1.2, ['*', k * 0.55, ['sqrt', ['get', campo]]]]],
+    6, ['min', 60, ['max', 2, ['*', k * 1.1, ['sqrt', ['get', campo]]]]],
+    10, ['min', 60, ['max', 4, ['*', k * 3.5, ['sqrt', ['get', campo]]]]]];
 
   function pinta() {
     map.setPaintProperty('fundo', 'background-color', cor('--fundo'));

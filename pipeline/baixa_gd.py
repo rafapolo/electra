@@ -25,15 +25,18 @@ SELECT g.m, any_value(nome) nome, any_value(uf) uf, any_value(s.lat) lat, any_va
        round(sum(kw) FILTER (WHERE t = 'UFV')) solar,
        count(*) FILTER (WHERE cl = 'Residencial') res,
        round(sum(kw) FILTER (WHERE cl = 'Residencial')) kwres,
+       count(*) FILTER (WHERE cl IN ('Comercial', 'Industrial')) ci,
+       round(sum(kw) FILTER (WHERE cl IN ('Comercial', 'Industrial'))) kwci,
        mode(ag) ag
 FROM g LEFT JOIN s USING (m) GROUP BY g.m""", timeout=1200)
 print(f"{len(rows)} municípios, {sum(r['n'] for r in rows):,} instalações, {sum(r['kw'] or 0 for r in rows) / 1e6:.2f} GW")
 sem = [r for r in rows if r["lat"] is None]
+print(f"C&I (comercial + industrial): {sum(r['ci'] for r in rows):,} instalações, {sum(r['kwci'] or 0 for r in rows) / 1e6:.2f} GW")
 print(f"sem sede: {len(sem)} ({sum(r['n'] for r in sem)} instalações)", [r["nome"] for r in sem[:5]])
 
 # A data de conexão não está na tabela (DthAtualizaCadastralEmpreend é a última atualização do
 # cadastro, não a ligação): por isso a página não mostra crescimento da GD no tempo.
-col = {k: [] for k in ("m", "nome", "uf", "lat", "lon", "n", "kw", "uc", "solar", "res", "kwres", "ag")}
+col = {k: [] for k in ("m", "nome", "uf", "lat", "lon", "n", "kw", "uc", "solar", "res", "kwres", "ci", "kwci", "ag")}
 for r in rows:
     if r["lat"] is None:
         continue

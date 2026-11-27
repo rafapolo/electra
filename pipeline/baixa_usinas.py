@@ -81,20 +81,26 @@ def individual(r):
 
 # Usina pequena em nome de pessoa física (CGH de fazenda, "100% para Fulano (REG)"): o nome do
 # dono não sai. Acima de 100 kW, ou com marca de pessoa jurídica, sai como no SIGA.
-PJ = ("LTDA", "S.A", "S/A", " SA ", "EIRELI", " ME ", "COOPERATIVA", "CONDOMINIO", "CONDOMÍNIO", "ASSOCIA", "COMPANHIA",
-      "CIA", "EMPRESA", "PREFEITURA", "MUNICIP", "ESTADO", "UNIVERSIDADE", "INSTITUTO", "FUNDA", "MITRA", "IGREJA",
-      "SERVICO", "SERVIÇO", "CONSORCIO", "CONSÓRCIO", "ENERGIA", "AGRO", "INDUSTRIA", "INDÚSTRIA", "COMERCIO", "COMÉRCIO",
-      "HOSPITAL", "CLUBE", "COLEGIO", "COLÉGIO", "ESCOLA", "BANCO", "HOLDING", "PARTICIPA", "GERACAO", "GERAÇÃO", "USINA")
+from privacidade import empresa
+
 ocultos = 0
 
 
 def dono_publico(r):
     global ocultos
     d = (r["dono"] or "")[:300]
-    if (r["kw"] or 0) > 100 or any(m in f" {d.upper()} " for m in PJ) or d in ("", "Não Informado"):
+    if (r["kw"] or 0) > 100 or empresa(d) or d in ("", "Não Informado"):
         return d
     ocultos += 1
     return "pessoa física (omitido)"
+
+
+def dono_do_grupo(g):
+    """Dono mais comum do agregado de sistemas individuais, só se for empresa (a distribuidora): o filtro
+    `individual` pega todo registro ≤ 10 kW em regime REG, e um município com um só registro em nome de
+    morador punha o nome dele no agregado (achado pelo teste de privacidade em 2026-11-28)."""
+    d = max(g["dono"], key=g["dono"].get)
+    return d if empresa(d) else ""
 
 
 col = {k: [] for k in ("ceg", "nome", "uf", "c", "kw", "lat", "lon", "ap", "q", "ini", "comb", "mun", "dono", "bacia")}
@@ -146,7 +152,7 @@ for (mun, uf, _), g in grupos.items():
     for k, v in (("ceg", ""), ("nome", f"Sistemas individuais em {mun.rsplit(' - ', 1)[0]}"), ("uf", uf), ("c", g["c"]),
                  ("kw", g["kw"]), ("lat", p[0]), ("lon", p[1]), ("ap", 2), ("q", g["q"]),
                  ("ini", f"{ini[0]}–{ini[-1]}" if ini else ""), ("comb", ""), ("mun", mun),
-                 ("dono", max(g["dono"], key=g["dono"].get)), ("bacia", "")):
+                 ("dono", dono_do_grupo(g)), ("bacia", "")):
         col[k].append(v)
 print(f"sistemas individuais (≤ {SISTEMA_KW} kW, distribuidora, REG): {nind} em {len(grupos)} municípios, "
       f"{sum(g['kw'] for g in grupos.values()) / 1e3:.1f} MW")

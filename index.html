@@ -152,9 +152,10 @@
   #fontes .q { font-size: 11px; color: var(--ink-3); min-width: 48px; text-align: right; }
   .barra { height: 6px; border-radius: 3px; display: flex; overflow: hidden; margin: 6px 0 2px; }
   .nota { font-size: 12px; color: var(--ink-3); margin: 6px 0 0; }
-  #tensoes { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; }
-  #tensoes span { display: inline-flex; align-items: center; gap: 4px; }
-  #tensoes i { display: inline-block; width: 16px; border-radius: 2px; }
+  /* legenda das tensões: 3 colunas iguais, traço em cima e rótulo embaixo, tudo centrado */
+  #tensoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; font-size: 12px; }
+  #tensoes > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; text-align: center; color: var(--ink-2); }
+  #tensoes i { display: block; width: 28px; border-radius: 2px; }
 
   #ficha { top: 56px; right: 16px; width: 360px; max-height: calc(100% - 72px); overflow: auto; padding: 16px; display: none; }
   #ficha.aberta { display: block; }
@@ -177,10 +178,22 @@
   .serie .eixo { fill: var(--ink-3); font: 10px var(--mono); }
   .aviso { font-size: 12px; color: var(--ink-2); background: var(--terra); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 4px; margin: 10px 0 0; }
 
-  #btSistema { width: 100%; margin-top: 12px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--terra); cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; }
-  #btSistema:hover { border-color: var(--accent); }
-  #btSistema[aria-expanded="true"] { border-color: var(--accent); background: var(--rule); }
+  #btSistema { width: 100%; margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--terra)), var(--terra) 60%);
+    cursor: pointer; text-align: left; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+    color: var(--ink); font: inherit; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  #btSistema .tit { display: block; font-weight: 600; font-size: 13.5px; }
+  #btSistema small { display: block; color: var(--ink-3); font-size: 11.5px; line-height: 1.35; margin-top: 2px; }
+  #btSistema .ic-sis { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  #btSistema .ic-sis svg, #btSistema .seta { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #btSistema .seta { width: 16px; height: 16px; color: var(--ink-3); transition: transform .2s, color .15s; }
+  #btSistema:hover, #btSistema:focus-visible { border-color: var(--accent); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+  #btSistema:hover .seta { color: var(--accent); transform: translate(2px, -2px); }
+  #btSistema[aria-expanded="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--terra)); }
+  #btSistema[aria-expanded="true"] .ic-sis { background: var(--accent); color: var(--fundo); }
+  #btSistema[aria-expanded="true"] .seta { color: var(--accent); transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) { #btSistema, #btSistema .seta { transition: none; } }
   #sistema { left: 352px; right: 16px; bottom: 16px; max-height: calc(100% - 32px); overflow: auto; padding: 14px 16px; display: none; z-index: 5; }
   #sistema.aberto { display: block; }
   #sistema header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-bottom: 8px; }
@@ -215,6 +228,15 @@
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-radius: 999px; padding: 4px 12px; font: 600 11px/1.2 var(--mono); cursor: pointer; }
   #btTour:hover, #btTour:focus-visible { background: var(--accent); color: var(--fundo); outline: none; }
+  #btSom { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); box-shadow: var(--sombra);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #btSom[hidden] { display: none; }
+  #btSom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #btSom .corta, #btSom.mudo .onda { display: none; }
+  #btSom.mudo .corta { display: inline; }
+  #btSom.mudo { border-color: var(--rule); color: var(--ink-3); }
+  #btSom:hover, #btSom:focus-visible { background: var(--accent); color: var(--fundo); border-color: var(--accent); outline: none; }
   /* notas e fontes: botão no canto de baixo, painel acima dele; o zoom sobe para dar lugar */
   #btNotas { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5;
     border: 1px solid var(--rule); background: var(--vidro); color: var(--ink-2); box-shadow: var(--sombra); border-radius: 999px;
@@ -240,8 +262,10 @@
   .maplibregl-ctrl-group button:hover { background-color: var(--rule) !important; }
   .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: var(--icone-filtro); }
   /* contagens das camadas: o número não quebra, só o nome */
-  .camadas label { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 8px; }
-  .camadas label input { align-self: center; }
+  .camadas label { display: grid; grid-template-columns: auto auto 1fr auto; align-items: baseline; column-gap: 8px; }
+  .camadas label input, .camadas label .ic { align-self: center; }
+  .camadas .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-3); transition: color .12s; }
+  .camadas label:has(input:checked) .ic { color: var(--accent); }
   .camadas .n { white-space: nowrap; text-align: right; }
 
   /* tour: faixas de cinema; fora delas, só o mapa (e o painel do sistema nas cenas dele) */
@@ -299,6 +323,7 @@
     #lado.recolhido .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
     #canto { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
     #btTour { padding: 7px 12px; font-size: 12px; }
+    #btSom { width: 34px; height: 34px; }
     #btNotas { top: calc(56px + env(safe-area-inset-top)); bottom: auto; right: calc(10px + env(safe-area-inset-right)); padding: 7px 12px; }
     #notas { max-height: min(75dvh, calc(var(--vvh, 100dvh) - 60px)); padding-top: 16px; z-index: 9; }
     #tour .baixo { grid-template-columns: 1fr; min-height: 0; padding-top: 14px; }
@@ -340,6 +365,7 @@
 
 <div id="canto">
   <button type="button" id="btTour" data-ta="tourBtRot" aria-label="Tour de 2 minutos"><span data-t="tourBt">▶ Tour</span></button>
+  <button type="button" id="btSom" class="mudo" data-ta="somBt" aria-label="Som do mapa (M)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR">PT</button><button type="button" data-l="en" lang="en">EN</button></div>
 </div>
 <button type="button" id="btNotas" aria-expanded="false" aria-controls="notas"><span aria-hidden="true">ⓘ</span> <span data-t="notasH">Notas e fontes</span></button>
@@ -356,14 +382,14 @@
 
   <h2 data-t="camadas">Camadas</h2>
   <div class="camadas">
-    <label><input type="checkbox" data-camada="usinas" checked> <span data-t="lUsinas">Usinas em operação</span> <span class="n num" id="nUsinas"></span></label>
-    <label><input type="checkbox" data-camada="lt" checked> <span data-t="lLt">Linhas de transmissão (traçados)</span> <span class="n num" id="nLt"></span></label>
-    <label><input type="checkbox" data-camada="se" checked> <span data-t="lSe">Subestações</span> <span class="n num" id="nSe"></span></label>
-    <label><input type="checkbox" data-camada="plan"> <span data-t="lPlan">Obras planejadas (EPE)</span> <span class="n num" id="nPlan"></span></label>
-    <label><input type="checkbox" data-camada="gd"> <span data-t="lGd">Geração distribuída por município</span> <span class="n num" id="nGd"></span></label>
+    <label><input type="checkbox" data-camada="usinas" checked> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> <span data-t="lUsinas">Usinas em operação</span> <span class="n num" id="nUsinas"></span></label>
+    <label><input type="checkbox" data-camada="lt" checked> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 7 22M12 2l5 20M8.6 15h6.8M10 9.5h4M4 6h16M6 6l6 4 6-4"/></svg> <span data-t="lLt">Linhas de transmissão (traçados)</span> <span class="n num" id="nLt"></span></label>
+    <label><input type="checkbox" data-camada="se" checked> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><circle cx="9" cy="13" r="2.5"/><circle cx="15" cy="13" r="2.5"/><path d="M8 7V4M16 7V4"/></svg> <span data-t="lSe">Subestações</span> <span class="n num" id="nSe"></span></label>
+    <label><input type="checkbox" data-camada="plan"> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h4M10 20h4M17 20h4" /><path d="M12 3v11M12 3l7 4M12 3 5 7M9 14h6"/></svg> <span data-t="lPlan">Obras planejadas (EPE)</span> <span class="n num" id="nPlan"></span></label>
+    <label><input type="checkbox" data-camada="gd"> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/><path d="M9 14l3-2 3 2v6H9z"/></svg> <span data-t="lGd">Geração distribuída por município</span> <span class="n num" id="nGd"></span></label>
   </div>
 
-  <button type="button" id="btSistema" aria-expanded="false" aria-controls="sistema"><span><b data-t="btSis">Operação do sistema</b><br><small style="color:var(--ink-3)" data-t="btSisSub">carga, geração, reservatórios, preço, corte de eólica e solar</small></span><span aria-hidden="true">↗</span></button>
+  <button type="button" id="btSistema" aria-expanded="false" aria-controls="sistema"><span class="ic-sis" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M6 15l3.5-4 3 2.5L17 7l3 3"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg></span><span><span class="tit" data-t="btSis">Operação do sistema</span><small data-t="btSisSub">carga, geração, reservatórios, preço, corte de eólica e solar</small></span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
 
   <h2 data-t="fontesH">Fontes · potência fiscalizada</h2>
   <div class="barra" id="barraFontes" aria-hidden="true"></div>
@@ -825,7 +851,7 @@ const I18N = {
     pais: { Paraguai: 'Paraguai', Argentina: 'Argentina', Uruguai: 'Uruguai' },
     itaipu: '(Itaipu não entra: a metade paraguaia chega como geração)',
     tourBt: '▶ Tour', tourBtRot: 'Tour de 2 minutos', tourAnt: 'Cena anterior', tourProx: 'Próxima cena',
-    tourPausa: 'Pausar', tourSom: 'Som (M)', tourSomAviso: '♪ Toque para ligar o som', tourInicio: 'A energia elétrica do Brasil em 2 minutos', tourComeca: '▶ Começar o tour · com som', tourExplora: 'ou explorar o mapa', tourRetoma: 'Continuar', tourSair: 'Sair do tour (Esc)',
+    tourPausa: 'Pausar', tourSom: 'Som (M)', somBt: 'Som do mapa (M)', tourSomAviso: '♪ Toque para ligar o som', tourInicio: 'A energia elétrica do Brasil em 2 minutos', tourComeca: '▶ Começar o tour · com som', tourExplora: 'ou explorar o mapa', tourRetoma: 'Continuar', tourSair: 'Sair do tour (Esc)',
     sisNota: 'Médias mensais do ONS (balanço horário, EAR diária, CMO semanal, restrição de meia hora). O total SIN do balanço é a linha própria do ONS, não a soma dos subsistemas. Corte: geração limitada por ordem do operador ÷ (gerada + limitada); a parte que o ONS reconhece como indenizável é menor. Último mês pode estar incompleto.',
   },
   en: {
@@ -912,7 +938,7 @@ const I18N = {
     pais: { Paraguai: 'Paraguay', Argentina: 'Argentina', Uruguai: 'Uruguay' },
     itaipu: '(Itaipu is not included: its Paraguayan half arrives as generation)',
     tourBt: '▶ Tour', tourBtRot: '2-minute tour', tourAnt: 'Previous scene', tourProx: 'Next scene',
-    tourPausa: 'Pause', tourSom: 'Sound (M)', tourSomAviso: '♪ Tap to turn the sound on', tourInicio: 'Brazil’s power system in 2 minutes', tourComeca: '▶ Start the tour · with sound', tourExplora: 'or explore the map', tourRetoma: 'Resume', tourSair: 'Exit the tour (Esc)',
+    tourPausa: 'Pause', tourSom: 'Sound (M)', somBt: 'Map sound (M)', tourSomAviso: '♪ Tap to turn the sound on', tourInicio: 'Brazil’s power system in 2 minutes', tourComeca: '▶ Start the tour · with sound', tourExplora: 'or explore the map', tourRetoma: 'Resume', tourSair: 'Exit the tour (Esc)',
     sisNota: 'Monthly means from ONS (hourly balance, daily stored energy, weekly CMO, half-hourly curtailment). The SIN total of the balance is ONS’s own line, not the sum of the subsystems. Curtailment: generation limited by operator order ÷ (generated + limited); the part ONS recognises as compensable is smaller. The last month may be incomplete.',
   },
 };
@@ -1509,6 +1535,8 @@ const COMB_EN = {
     let ligado = true;
     try { ligado = localStorage.getItem(CHAVE) !== 'off'; } catch (e) {}
     let redeF, redeG, proximo = 0;
+    let explora = false, noTour = false;
+    try { explora = localStorage.getItem('electra-som-mapa') === 'on'; } catch (e) {}
     let ac = null, altura, saida, bus, molhado, padBus, padF, ruido, tex = null, hum = null, vozes = [], brilho = null, ativo = false;
     const hz = m => 440 * 2 ** ((m - 69) / 12);
     // acordes em ré (raiz D3 = 50), um por cena, e a escala das notas soltas
@@ -1690,10 +1718,12 @@ const COMB_EN = {
     function sobe() { const t = ac.currentTime; saida.gain.cancelScheduledValues(t); saida.gain.setValueAtTime(saida.gain.value, t); saida.gain.linearRampToValueAtTime(ligado ? 0.9 : 0, t + 1.5); }
     function desce(s = 1.5) { if (!ac) return; const t = ac.currentTime; saida.gain.cancelScheduledValues(t); saida.gain.setValueAtTime(saida.gain.value, t); saida.gain.linearRampToValueAtTime(0, t + s); }
     function rotulo() {
-      const b = document.getElementById('tour-som'); if (!b) return;
-      const tocando = ligado && ac && ac.state === 'running';
-      b.setAttribute('aria-pressed', tocando ? 'true' : 'false');
-      b.classList.toggle('mudo', !tocando);
+      const tocando = !!(ligado && ac && ac.state === 'running');
+      const b = document.getElementById('tour-som');
+      if (b) { b.setAttribute('aria-pressed', tocando ? 'true' : 'false'); b.classList.toggle('mudo', !tocando); }
+      // fora do tour, o botão do canto mostra se o som do mapa está ligado (ligado já conta, antes do 1º gesto)
+      const m = document.getElementById('btSom');
+      if (m) { const on = explora && ligado; m.setAttribute('aria-pressed', on ? 'true' : 'false'); m.classList.toggle('mudo', !on); }
       const aviso = document.getElementById('tour-som-aviso');
       if (aviso) aviso.hidden = !(ativo && ligado && ac && ac.state !== 'running');
     }
@@ -1702,8 +1732,9 @@ const COMB_EN = {
     ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, destrava, { capture: true, passive: true }));
 
     return {
-      entra() {
+      entra(tour = true) {
         if (!(window.AudioContext || window.webkitAudioContext)) return;
+        if (tour) noTour = true;
         if (!ac) { monta(); ac.onstatechange = rotulo; }
         ativo = true;
         if (ligado) ac.resume().catch(() => {});
@@ -1716,6 +1747,9 @@ const COMB_EN = {
       pausa(sim) { if (!ac || !ativo) return; if (sim) ac.suspend(); else if (ligado) ac.resume(); setTimeout(rotulo, 50); },
       sai() {
         if (!ac) return;
+        noTour = false;
+        // som do mapa ligado: sai do tour e volta à abertura, sem apagar
+        if (explora && ligado) { cena('abertura'); return; }
         ativo = false; cenaAtual = null; clearInterval(brilho);
         desce(1.5); proximo = 0; redeG.gain.setTargetAtTime(0, ac.currentTime, 0.3);
         if (tex) { tex.para(ac.currentTime); tex = null; }
@@ -1729,7 +1763,19 @@ const COMB_EN = {
         else if (ligado && ativo) Som.entra();
         rotulo();
       },
-      estado: () => ({ ligado, ac: ac ? ac.state : null, ativo, vozes: vozes.length, textura: !!tex, proximo: Math.round(proximo * 100) / 100 }),
+      // som do mapa fora do tour: a abertura (pad, sinos) e o zumbido da rede que segue a câmera
+      explora(on) {
+        explora = on;
+        try { localStorage.setItem('electra-som-mapa', on ? 'on' : 'off'); } catch (e) {}
+        if (on) {
+          if (!ligado) { ligado = true; try { localStorage.setItem(CHAVE, 'on'); } catch (e) {} }
+          if (!noTour) { Som.entra(false); cena('abertura'); }
+        } else if (!noTour && ac) { explora = false; Som.sai(); }
+        rotulo();
+      },
+      exploraLigado: () => explora && ligado,
+      ativo: () => ativo,
+      estado: () => ({ explora, ligado, ac: ac ? ac.state : null, ativo, vozes: vozes.length, textura: !!tex, proximo: Math.round(proximo * 100) / 100 }),
       existe: () => !!(window.AudioContext || window.webkitAudioContext),
     };
   })();
@@ -1935,7 +1981,7 @@ const COMB_EN = {
   let medePendente = false;
   function medeProximidade() {
     medePendente = false;
-    if (!TOUR.on) return;
+    if (!Som.ativo()) return;
     const z = map.getZoom(), pz = Math.max(0, Math.min(1, (z - 3.6) / 5.4));
     const c = map.project(map.getCenter()), r = 160;
     const fs = map.getLayer('lt') ? map.queryRenderedFeatures([[c.x - r, c.y - r], [c.x + r, c.y + r]], { layers: ['lt'] }) : [];
@@ -1945,7 +1991,7 @@ const COMB_EN = {
     Som.perto(pz * (0.25 + 0.75 * perto));
     Som.zoom(pz);
   }
-  map.on('move', () => { if (TOUR.on && !medePendente) { medePendente = true; setTimeout(medeProximidade, 120); } });
+  map.on('move', () => { if (Som.ativo() && !medePendente) { medePendente = true; setTimeout(medeProximidade, 120); } });
 
   $('#btTour').addEventListener('click', entraTour);
   elT('tour-sair').addEventListener('click', sairTour);
@@ -1954,6 +2000,15 @@ const COMB_EN = {
   elT('tour-pausa').addEventListener('click', pausa);
   elT('tour-som').addEventListener('click', () => Som.alterna());
   elT('tour-som').hidden = !Som.existe();
+  // som fora do tour: o botão do canto liga a abertura e o zumbido que segue a câmera
+  const btSom = $('#btSom');
+  btSom.hidden = !Som.existe();
+  btSom.addEventListener('click', () => { Som.explora(!Som.exploraLigado()); medeProximidade(); });
+  if (Som.existe() && Som.exploraLigado()) { Som.explora(true); map.once('idle', medeProximidade); }
+  addEventListener('keydown', e => {
+    if (TOUR.on || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'm' || e.key === 'M') btSom.click();
+  });
   window.somEstado = () => Som.estado();
   window.tourProximidade = () => { medeProximidade(); return Som.estado(); };
   addEventListener('keydown', e => {

@@ -94,7 +94,7 @@ const I18N = {
     pais: { Paraguai: 'Paraguai', Argentina: 'Argentina', Uruguai: 'Uruguai' },
     itaipu: '(Itaipu não entra: a metade paraguaia chega como geração)',
     tourBt: '▶ Tour', tourBtRot: 'Tour de 2 minutos', tourAnt: 'Cena anterior', tourProx: 'Próxima cena',
-    tourPausa: 'Pausar', tourSom: 'Som (M)', tourSomAviso: '♪ Toque para ligar o som', tourInicio: 'A energia elétrica do Brasil em 2 minutos', tourComeca: '▶ Começar o tour · com som', tourExplora: 'ou explorar o mapa', tourRetoma: 'Continuar', tourSair: 'Sair do tour (Esc)',
+    tourPausa: 'Pausar', tourSom: 'Som (M)', somBt: 'Som do mapa (M)', tourSomAviso: '♪ Toque para ligar o som', tourInicio: 'A energia elétrica do Brasil em 2 minutos', tourComeca: '▶ Começar o tour · com som', tourExplora: 'ou explorar o mapa', tourRetoma: 'Continuar', tourSair: 'Sair do tour (Esc)',
     sisNota: 'Médias mensais do ONS (balanço horário, EAR diária, CMO semanal, restrição de meia hora). O total SIN do balanço é a linha própria do ONS, não a soma dos subsistemas. Corte: geração limitada por ordem do operador ÷ (gerada + limitada); a parte que o ONS reconhece como indenizável é menor. Último mês pode estar incompleto.',
   },
   en: {
@@ -181,7 +181,7 @@ const I18N = {
     pais: { Paraguai: 'Paraguay', Argentina: 'Argentina', Uruguai: 'Uruguay' },
     itaipu: '(Itaipu is not included: its Paraguayan half arrives as generation)',
     tourBt: '▶ Tour', tourBtRot: '2-minute tour', tourAnt: 'Previous scene', tourProx: 'Next scene',
-    tourPausa: 'Pause', tourSom: 'Sound (M)', tourSomAviso: '♪ Tap to turn the sound on', tourInicio: 'Brazil’s power system in 2 minutes', tourComeca: '▶ Start the tour · with sound', tourExplora: 'or explore the map', tourRetoma: 'Resume', tourSair: 'Exit the tour (Esc)',
+    tourPausa: 'Pause', tourSom: 'Sound (M)', somBt: 'Map sound (M)', tourSomAviso: '♪ Tap to turn the sound on', tourInicio: 'Brazil’s power system in 2 minutes', tourComeca: '▶ Start the tour · with sound', tourExplora: 'or explore the map', tourRetoma: 'Resume', tourSair: 'Exit the tour (Esc)',
     sisNota: 'Monthly means from ONS (hourly balance, daily stored energy, weekly CMO, half-hourly curtailment). The SIN total of the balance is ONS’s own line, not the sum of the subsystems. Curtailment: generation limited by operator order ÷ (generated + limited); the part ONS recognises as compensable is smaller. The last month may be incomplete.',
   },
 };

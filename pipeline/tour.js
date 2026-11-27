@@ -199,7 +199,7 @@
   let medePendente = false;
   function medeProximidade() {
     medePendente = false;
-    if (!TOUR.on) return;
+    if (!Som.ativo()) return;
     const z = map.getZoom(), pz = Math.max(0, Math.min(1, (z - 3.6) / 5.4));
     const c = map.project(map.getCenter()), r = 160;
     const fs = map.getLayer('lt') ? map.queryRenderedFeatures([[c.x - r, c.y - r], [c.x + r, c.y + r]], { layers: ['lt'] }) : [];
@@ -209,7 +209,7 @@
     Som.perto(pz * (0.25 + 0.75 * perto));
     Som.zoom(pz);
   }
-  map.on('move', () => { if (TOUR.on && !medePendente) { medePendente = true; setTimeout(medeProximidade, 120); } });
+  map.on('move', () => { if (Som.ativo() && !medePendente) { medePendente = true; setTimeout(medeProximidade, 120); } });
 
   $('#btTour').addEventListener('click', entraTour);
   elT('tour-sair').addEventListener('click', sairTour);
@@ -218,6 +218,15 @@
   elT('tour-pausa').addEventListener('click', pausa);
   elT('tour-som').addEventListener('click', () => Som.alterna());
   elT('tour-som').hidden = !Som.existe();
+  // som fora do tour: o botão do canto liga a abertura e o zumbido que segue a câmera
+  const btSom = $('#btSom');
+  btSom.hidden = !Som.existe();
+  btSom.addEventListener('click', () => { Som.explora(!Som.exploraLigado()); medeProximidade(); });
+  if (Som.existe() && Som.exploraLigado()) { Som.explora(true); map.once('idle', medeProximidade); }
+  addEventListener('keydown', e => {
+    if (TOUR.on || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'm' || e.key === 'M') btSom.click();
+  });
   window.somEstado = () => Som.estado();
   window.tourProximidade = () => { medeProximidade(); return Som.estado(); };
   addEventListener('keydown', e => {

@@ -14,6 +14,8 @@
     let ligado = true;
     try { ligado = localStorage.getItem(CHAVE) !== 'off'; } catch (e) {}
     let redeF, redeG, proximo = 0;
+    let explora = false, noTour = false;
+    try { explora = localStorage.getItem('electra-som-mapa') === 'on'; } catch (e) {}
     let ac = null, altura, saida, bus, molhado, padBus, padF, ruido, tex = null, hum = null, vozes = [], brilho = null, ativo = false;
     const hz = m => 440 * 2 ** ((m - 69) / 12);
     // acordes em ré (raiz D3 = 50), um por cena, e a escala das notas soltas
@@ -195,10 +197,12 @@
     function sobe() { const t = ac.currentTime; saida.gain.cancelScheduledValues(t); saida.gain.setValueAtTime(saida.gain.value, t); saida.gain.linearRampToValueAtTime(ligado ? 0.9 : 0, t + 1.5); }
     function desce(s = 1.5) { if (!ac) return; const t = ac.currentTime; saida.gain.cancelScheduledValues(t); saida.gain.setValueAtTime(saida.gain.value, t); saida.gain.linearRampToValueAtTime(0, t + s); }
     function rotulo() {
-      const b = document.getElementById('tour-som'); if (!b) return;
-      const tocando = ligado && ac && ac.state === 'running';
-      b.setAttribute('aria-pressed', tocando ? 'true' : 'false');
-      b.classList.toggle('mudo', !tocando);
+      const tocando = !!(ligado && ac && ac.state === 'running');
+      const b = document.getElementById('tour-som');
+      if (b) { b.setAttribute('aria-pressed', tocando ? 'true' : 'false'); b.classList.toggle('mudo', !tocando); }
+      // fora do tour, o botão do canto mostra se o som do mapa está ligado (ligado já conta, antes do 1º gesto)
+      const m = document.getElementById('btSom');
+      if (m) { const on = explora && ligado; m.setAttribute('aria-pressed', on ? 'true' : 'false'); m.classList.toggle('mudo', !on); }
       const aviso = document.getElementById('tour-som-aviso');
       if (aviso) aviso.hidden = !(ativo && ligado && ac && ac.state !== 'running');
     }
@@ -207,8 +211,9 @@
     ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, destrava, { capture: true, passive: true }));
 
     return {
-      entra() {
+      entra(tour = true) {
         if (!(window.AudioContext || window.webkitAudioContext)) return;
+        if (tour) noTour = true;
         if (!ac) { monta(); ac.onstatechange = rotulo; }
         ativo = true;
         if (ligado) ac.resume().catch(() => {});
@@ -221,6 +226,9 @@
       pausa(sim) { if (!ac || !ativo) return; if (sim) ac.suspend(); else if (ligado) ac.resume(); setTimeout(rotulo, 50); },
       sai() {
         if (!ac) return;
+        noTour = false;
+        // som do mapa ligado: sai do tour e volta à abertura, sem apagar
+        if (explora && ligado) { cena('abertura'); return; }
         ativo = false; cenaAtual = null; clearInterval(brilho);
         desce(1.5); proximo = 0; redeG.gain.setTargetAtTime(0, ac.currentTime, 0.3);
         if (tex) { tex.para(ac.currentTime); tex = null; }
@@ -234,7 +242,19 @@
         else if (ligado && ativo) Som.entra();
         rotulo();
       },
-      estado: () => ({ ligado, ac: ac ? ac.state : null, ativo, vozes: vozes.length, textura: !!tex, proximo: Math.round(proximo * 100) / 100 }),
+      // som do mapa fora do tour: a abertura (pad, sinos) e o zumbido da rede que segue a câmera
+      explora(on) {
+        explora = on;
+        try { localStorage.setItem('electra-som-mapa', on ? 'on' : 'off'); } catch (e) {}
+        if (on) {
+          if (!ligado) { ligado = true; try { localStorage.setItem(CHAVE, 'on'); } catch (e) {} }
+          if (!noTour) { Som.entra(false); cena('abertura'); }
+        } else if (!noTour && ac) { explora = false; Som.sai(); }
+        rotulo();
+      },
+      exploraLigado: () => explora && ligado,
+      ativo: () => ativo,
+      estado: () => ({ explora, ligado, ac: ac ? ac.state : null, ativo, vozes: vozes.length, textura: !!tex, proximo: Math.round(proximo * 100) / 100 }),
       existe: () => !!(window.AudioContext || window.webkitAudioContext),
     };
   })();

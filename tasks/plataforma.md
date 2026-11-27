@@ -1,6 +1,6 @@
 # Plataforma da energia elétrica do Brasil — Electra (irmã do rios-do-brasil)
 
-Aberto em 2026-11-27, a pedido. **v1 construída no mesmo dia** (`index.html`, 1,4 MB; ver
+Aberto em 2026-11-27, a pedido. **v1 construída no mesmo dia** (`index.html`, 1,5 MB, já com as séries do SIN; ver
 "v1 — feito em 2026-11-27" abaixo); o resto do plano segue aberto. As contagens abaixo
 foram medidas no beelink em 2026-11-27 (`_rodado_metadata` + `count(*)`, `-readonly`).
 
@@ -31,6 +31,12 @@ GD por município), mais as obras planejadas da EPE. Pipeline em `pipeline/`, me
 | · subestações | idem | 907 `id_subestacao` com coordenada (900 nomes); 1.832 / 1.834 transformadores casados por nome+UF, 471 GVA; 179 SE planejadas |
 | `baixa_geracao.py` | `geracao.json` | 638 CEG na série horária (o resto é "conjunto", `ceg='-'`, 24 mi de linhas); 531 com série, 440 casam com usina em operação do SIGA |
 | `baixa_gd.py` | `gd.json` | 4.692.466 instalações, 54,38 GW, 5.568 municípios (7 sem sede no geobr, 791 instalações) |
+
+| `baixa_sin.py` | `sin.json` | 323 meses (2000-01 → 2026-11) × N, NE, S, SE, SIN: carga e geração por fonte, EAR (último dia do mês), CMO (média das semanas), corte de eólica e solar, intercâmbio com Argentina, Uruguai e Paraguai. Conferência 2025: eólica 111,07 TWh e 43,93 cortados, solar 31,72 e 19,12 (batem com a gotcha), carga média 79.668 MWmed |
+
+Painel "Operação do sistema" (botão no painel lateral, ou `?sistema=1`): cinco gráficos
+mensais por subsistema e janela (desde 2000, 10 anos, 3 anos). Nos últimos 12 meses o
+corte foi de 26% da eólica e 41% da solar no SIN, quase todo no Nordeste.
 
 Na página: fator de capacidade dos últimos 12 meses na ficha; onde a série passa 10% da
 potência ANEEL (Itaipu: ONS mede 14 GW, ANEEL 7 GW) a ficha avisa e não calcula o fator.
@@ -121,12 +127,13 @@ de onde vem a cor da tendência.
 ## O que falta para a plataforma
 
 - [ ] **Rede de distribuição** (transformadores de rua, alimentadores, postes): está na
-  **BDGD da ANEEL**, que não está no espelho. É o maior buraco; avaliar tamanho e coleta
-  pelo gate antes de desenhar o mapa de distribuição.
+  **BDGD da ANEEL**, que não está no espelho. Medida em 2026-11-27: 330 GB de 2016 a 2025,
+  ~63 GB pegando só a base mais recente de cada distribuidora; traz também os polígonos dos
+  conjuntos (`CONJ`). Detalhes e decisão pendente em `etl-datasets.md`.
 - [ ] LT e SE do SIGEL com atributos (tensão, dono): fonte quebrada, ver
   `infra_energia_pendencias.md`. Até lá, geometria pela EPE e atributos pelo ONS.
-- [ ] CCEE (preço de liquidação, contratos, consumo por classe) — não temos; conferir no
-  espelho e na fila antes de raspar.
+- [ ] CCEE (preço de liquidação, contratos, consumo por classe) — não temos, e em 2026-11-27 a
+  fonte bloqueou o Mac, o beelink e 272 proxies BR (ver `etl-datasets.md`).
 - [ ] Consumo por município (hoje só UF no MME).
 
 ## Passos

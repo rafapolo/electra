@@ -119,9 +119,84 @@ Ordem por valor para o Electra. "Onde" é ponto de partida, não endereço confe
 | C14 | **OpenStreetMap `power=*`** (linhas, torres, subestações de distribuição) | Geofabrik / Overpass (ODbL) | rede de distribuição enquanto a BDGD não vem; checagem dos traçados | ODbL exige atribuição e compartilhamento pela mesma licença |
 | C15 | **Itaipu e Garabi do lado de lá** (Paraguai: ANDE; Argentina: CAMMESA) | sites dos operadores | intercâmbio internacional com nome e preço | indireto |
 
+## Medição de 2026-11-27 (nada baixado, só metadados)
+
+**Acesso.** Do Mac e do beelink, `dadosabertos.aneel.gov.br` e `sigel.aneel.gov.br` dão timeout:
+só abrem pelo `_proxy_br.Pool` do rodado (abriu). A CCEE (`dadosabertos.ccee.org.br` e
+`www.ccee.org.br`) devolve **403 "Acesso bloqueado"** do Mac e do beelink, e **nenhum dos 272
+proxies BR testados abriu**: bloqueado por ora. A EPE e o hub ArcGIS da ANEEL abrem direto.
+
+**C3 BDGD + C1/C2.** O pacote do CKAN só aponta para o hub ArcGIS
+(`dadosabertos-aneel.opendata.arcgis.com`), que tem **1.012 File Geodatabases**, uma por
+distribuidora e data-base, de 2016 a 2025: **330 GB** no total. Só a data-base de **2025:
+99 bases, 31,6 GB** (a maior, Cemig-D, 3,97 GB; Coelba 2,17; Enel SP 1,91). O esquema
+(conferido numa base de amostra, apagada em seguida) traz as camadas que o plano procurava:
+`CONJ` (**polígono dos conjuntos elétricos**, chave do DEC/FEC), `SUB` (subestações de
+distribuição, polígono), `SEG_SDAT/SDMT/SDBT` (rede de alta, média e baixa tensão),
+`UN_TRA_D` (transformadores de rua), `UN_SE_PR`, `UN_RE_PR`, `MUN`, e as tabelas `UC_*_tab`
+(unidades consumidoras, **dado por consumidor: só agregado**). Logo C1 e C2 saem da BDGD;
+a área de atuação da distribuidora pode ser a união dos `CONJ` (camada `ARAT` das versões
+novas a conferir). Plano de ETL: no beelink, só a data-base mais recente de cada
+distribuidora (~63 GB, 2025 para 99 delas), extraindo `CONJ`, `SUB`, `UN_TRA_D` e `SEG_SDMT`
+simplificada; a rede de baixa tensão e as UC ficam fora.
+
+**C4: o CKAN da ANEEL tem 72 pacotes.** Já no espelho: SIGA, GD, DEC/FEC, tarifas. Os que
+importam para o Electra, com o tamanho declarado:
+
+| Pacote | Recursos | Tamanho | Para quê |
+|---|---:|---:|---|
+| `resultado-de-leiloes` | 4 | 1 MB | preço e vencedor dos leilões de geração e transmissão (C9) |
+| `sistema-de-gestao-da-transmissao-siget` | 35 | 187 MB | contratos de transmissão por módulo: LT origem→destino, SE, agente (RAP) |
+| `ralie-relatorio-de-acompanhamento-da-expansao-da-oferta-de-g` | 12 | 212 MB | obra de geração atrasada × prevista |
+| `liberacao-para-operacao-comercial-de-empreendimentos-de-gera` | 4 | 14 MB | data real de entrada de cada unidade geradora |
+| `samp` / `samp-balanco` | 49 / 3 | 4,8 GB / 290 MB | mercado das distribuidoras: consumo e receita por classe (**C7, consumo por distribuidora**) |
+| `interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao` | 22 | 4,6 GB | cada interrupção (causa, duração, conjunto) |
+| `ocorrencias-emergenciais-nas-redes-de-distribuicao` / `atendimento-ocorrencias-emergenciais` | 22 / 3 | 7,5 GB / 643 MB | tempo de atendimento de emergência |
+| `indicadores-de-conformidade-do-nivel-de-tensao-em-regime-per` | 7 | 664 MB | qualidade da tensão |
+| `atendimento-mmgd-mini-e-micro-geracao-distribuida` | 11 | 2,0 GB | prazo de conexão da GD (e talvez a data de conexão que falta à GD) |
+| `componentes-tarifarias` / `subsidios-tarifarios` / `bandeiras-tarifarias` | 31 / 3 / 6 | 5,7 GB / 161 MB / 8 MB | de que é feita a tarifa; subsídios; bandeira por mês |
+| `beneficiarios-da-cde` | 110 | **33 GB** | quem recebe a CDE (provável dado por pessoa: medir antes) |
+| `cfurh` | 20 | 873 MB | compensação financeira pelo uso da água, por usina e município |
+| `bpr-banco-de-precos-de-referencia-{linha-de-transmissao,subestacao}` | 50 / 8 | 3 / 3 MB | custo de referência por km de LT e por SE |
+| `indger-indicadores-gerenciais-da-distribuicao` / `indqual-*` | 13 / 5 | 1,2 GB / 82 MB | inadimplência, perdas, indicadores por município |
+| `empreendimento-hidreletrico-em-estudo` | 3 | 2 MB | inventário hidrelétrico (UHE que ainda não existem) |
+| `fsb-fiscalizacao-de-seguranca-de-barragens` | 2 | 37 MB | barragens de usinas fiscalizadas pela ANEEL |
+| `ctr-curva-de-carga` | 6 | 567 MB | curva de carga típica por classe |
+| `gcem-gestao-de-informacoes-de-campos-eletromagneticos` | 4 | 88 MB | campo eletromagnético medido sob LT/SE |
+| `composicao-societaria-polimero` | 3 | 259 MB | sócios dos agentes do setor (grupo econômico) |
+| `auto-de-infracao`, `termo-de-notificacao`, `tfsee`, `agentes-*`, `atos-de-outorgas-de-geracao` | — | < 20 MB cada | fiscalização, taxa e cadastro de agentes |
+
+Lista completa salva em `pipeline/aneel_ckan.json` (gitignored, refazer com o pool).
+
+**C5 CCEE:** bloqueado (acima e passo 3). Alternativas: PLD e CMO já estão no ONS (`cmo_*`); retestar
+com navegador real ou pedir por LAI.
+
+**C6 EPE:** o Anuário Estatístico de Energia Elétrica está em planilha
+(`anuario-workbook-2025.xlsx`, página `publicacoes/anuario-estatistico-de-energia-eletrica`),
+abre direto.
+
 ## Passos
 
-1. [ ] Medir C1–C5 (tamanho, formato, se abre do Mac/beelink ou só por proxy BR) e anotar aqui. Sem baixar.
-2. [ ] Triar C4: listar os pacotes do CKAN da ANEEL com tamanho e última atualização.
-3. [ ] Registrar na fila do rodado (`routine/datasets_to_scrap.md`) os aprovados, com a fonte.
-4. [ ] Para a parte B, nada a raspar: abrir cada cruzamento como tarefa própria quando virar camada.
+1. [x] Medir C1–C6 (2026-11-27, seção acima). C1 e C2 saem da BDGD; CCEE bloqueada.
+2. [x] Triar C4: 72 pacotes listados, os úteis na tabela acima.
+3. [x] Decidido em 2026-11-27:
+   - **BDGD**: só a data-base mais recente de cada distribuidora (~63 GB), extraindo `CONJ`,
+     `SUB`, `UN_TRA_D` e `SEG_SDMT` simplificada; baixa tensão e `UC_*` ficam fora.
+   - **CKAN da ANEEL**: **todos os pacotes que tenham representação territorial** (coordenada,
+     município, UF, conjunto, distribuidora/área, usina, LT ou SE). Candidatos, a conferir no
+     dicionário de cada um antes de raspar: leilões, SIGET, RALIE, liberação comercial,
+     atos de outorga, empreendimento hidrelétrico em estudo, FSB (barragens), GCEM, CFURH,
+     BPR (LT e SE), capacidade instalada e acréscimo de potência por UF, SAMP e SAMP-balanço,
+     interrupções, ocorrências e atendimento emergencial, conformidade de tensão,
+     atendimento MMGD, indger, indqual (município e inadimplência), qualidade comercial,
+     componentes tarifárias, subsídios, tarifa social, CDE (beneficiários: só agregado por
+     município, se vier por pessoa), CTR, evento de situação de emergência, segurança do
+     trabalho, ouvidoria e manifestações por distribuidora, IASC. Fora: bandeiras (nacional),
+     pautas e atas, P&D, TFSEE, agentes, termos e autos sem lugar.
+   - **CCEE**: baixar pelo proxifly só o que tem lugar no mapa (submercado, ponto de
+     conexão, agente/usina, UF). **Tentado em 2026-11-27 e não abriu**: 42 proxies proxifly
+     de BR, AR, US e CL conectaram e todos levaram 403 "Acesso bloqueado" (WAF contra
+     robô, não bloqueio por país); o `_proxy_br.Pool` testou 272 sem nenhum. Retestar com
+     navegador real (Playwright, chromium embutido) antes de desistir; até lá, CMO do ONS.
+4. [ ] Registrar na fila do rodado (`routine/datasets_to_scrap.md`) os aprovados, com a fonte.
+5. [ ] Para a parte B, nada a raspar: abrir cada cruzamento como tarefa própria quando virar camada.

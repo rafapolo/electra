@@ -137,6 +137,27 @@
   .serie .eixo { fill: var(--ink-3); font: 10px var(--mono); }
   .aviso { font-size: 12px; color: var(--ink-2); background: var(--terra); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 4px; margin: 10px 0 0; }
 
+  #btSistema { width: 100%; margin-top: 12px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule);
+    background: var(--terra); cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+  #btSistema:hover { border-color: var(--accent); }
+  #btSistema[aria-expanded="true"] { border-color: var(--accent); background: var(--rule); }
+  #sistema { left: 352px; right: 16px; bottom: 16px; max-height: calc(100% - 32px); overflow: auto; padding: 14px 16px; display: none; z-index: 5; }
+  #sistema.aberto { display: block; }
+  #sistema header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-bottom: 8px; }
+  #sistema h3 { margin: 0; font-size: 16px; }
+  .abas { display: flex; gap: 4px; flex-wrap: wrap; }
+  .abas button { border: 1px solid var(--rule); background: none; border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 12px; }
+  .abas button[aria-pressed="true"] { background: var(--ink); color: var(--fundo); border-color: var(--ink); }
+  #sistema .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px 20px; }
+  #sistema figure { margin: 0; }
+  #sistema figcaption { font-size: 12px; color: var(--ink-2); margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
+  #sistema figcaption b { font-family: var(--mono); color: var(--ink); white-space: nowrap; }
+  #sistema svg { width: 100%; height: auto; display: block; }
+  #sistema .eixo { fill: var(--ink-3); font: 10px var(--mono); }
+  .chaves { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+  .chaves i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
+  #fecharSis { margin-left: auto; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink-3); padding: 0 6px; border-radius: 6px; }
+  @media (max-width: 720px) { #sistema { left: 0; right: 0; bottom: 0; border-radius: 12px 12px 0 0; max-height: 75%; z-index: 7; } }
   #dica { position: fixed; pointer-events: none; padding: 5px 8px; font-size: 12px; border-radius: 6px; display: none; z-index: 9; max-width: 280px; }
   #carregando { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fundo); z-index: 20; color: var(--ink-2); }
   #rodape { font-size: 11px; color: var(--ink-3); margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
@@ -172,6 +193,8 @@
     <label><input type="checkbox" data-camada="gd"> Geração distribuída por município <span class="n num" id="nGd"></span></label>
   </div>
 
+  <button type="button" id="btSistema" aria-expanded="false" aria-controls="sistema"><span><b>Operação do sistema</b><br><small style="color:var(--ink-3)">carga, geração, reservatórios, preço, corte de eólica e solar</small></span><span aria-hidden="true">↗</span></button>
+
   <h2>Fontes · potência fiscalizada</h2>
   <div class="barra" id="barraFontes" aria-hidden="true"></div>
   <div id="fontes"></div>
@@ -193,6 +216,14 @@
   <button id="fechar" type="button" aria-label="Fechar ficha">×</button>
   <div id="fichaCorpo"></div>
 </aside>
+<section id="sistema" class="painel" aria-label="Operação do sistema interligado">
+  <header><h3>Operação do sistema interligado</h3>
+    <div class="abas" id="abasSub" role="group" aria-label="Subsistema"></div>
+    <div class="abas" id="abasJan" role="group" aria-label="Janela"></div>
+    <button id="fecharSis" type="button" aria-label="Fechar">×</button></header>
+  <div class="grade" id="graficos"></div>
+  <p class="nota">Médias mensais do ONS (balanço horário, EAR diária, CMO semanal, restrição de meia hora). O total SIN do balanço é a linha própria do ONS, não a soma dos subsistemas. Corte: geração limitada por ordem do operador ÷ (gerada + limitada); a parte que o ONS reconhece como indenizável é menor. Último mês pode estar incompleto.</p>
+</section>
 <div id="dica" class="painel"></div>
 
 <script id="maplibre" type="text/plain">/*__MAPLIBRE__*/</script>
@@ -202,6 +233,7 @@
 <script id="dRede" type="text/plain">/*__REDE__*/</script>
 <script id="dGeracao" type="text/plain">/*__GERACAO__*/</script>
 <script id="dGd" type="text/plain">/*__GD__*/</script>
+<script id="dSin" type="text/plain">/*__SIN__*/</script>
 <script>
 (async function () {
   'use strict';
@@ -242,7 +274,7 @@
   const [js, css] = await Promise.all([descomprime('maplibre'), descomprime('maplibreCss')]);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const sc = document.createElement('script'); sc.textContent = js; document.head.appendChild(sc); sc.remove();
-  const [UF, U, REDE, GER, GD] = await Promise.all(['dUf', 'dUsinas', 'dRede', 'dGeracao', 'dGd'].map(carrega));
+  const [UF, U, REDE, GER, GD, SIN] = await Promise.all(['dUf', 'dUsinas', 'dRede', 'dGeracao', 'dGd', 'dSin'].map(carrega));
   const NU = U.ceg.length;
   const CLASSES = U.classes;            // [[código, rótulo], …]
   const VAR_CLASSE = c => '--f-' + c.toLowerCase();
@@ -595,6 +627,87 @@
   });
   ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); escolhe(+li.dataset.j); } });
   q.addEventListener('blur', () => setTimeout(() => { ul.innerHTML = ''; }, 150));
+
+  /* ---------- operação do sistema (séries mensais do SIN) ---------- */
+  const SUBN = { SIN: 'SIN', SE: 'Sudeste/C.-Oeste', S: 'Sul', NE: 'Nordeste', N: 'Norte' };
+  const JANS = [['tudo', 'desde 2000'], [10, '10 anos'], [3, '3 anos']];
+  let subSel = 'SIN', janSel = 10;
+  const M = SIN.meses;
+  function grafico({ series, tipo = 'linha', max, min = 0, unid, fmtv = v => fmt(v, 0), ref, i0 }) {
+    const W = 360, H = 120, pe = 46, pd = 6, pt = 6, pb = 16, n = M.length - i0;
+    const x = i => pe + (W - pe - pd) * (i - i0) / Math.max(1, n - 1);
+    let mx = max, mn = min;
+    if (mx == null) { mx = 0; for (const s of series) for (let i = i0; i < M.length; i++) { const v = tipo === 'pilha' && !s.linha ? series.filter(t => !t.linha).reduce((a, t) => a + (t.v[i] || 0), 0) : s.v[i]; if (v != null && v > mx) mx = v; } mx *= 1.05; }
+    for (const s of series) for (let i = i0; i < M.length; i++) if (s.v[i] != null && s.v[i] < mn) mn = s.v[i];
+    const y = v => pt + (H - pt - pb) * (1 - (v - mn) / ((mx - mn) || 1));
+    let corpo = '';
+    if (tipo === 'pilha') {
+      const base = new Array(M.length).fill(0);
+      for (const s of series.filter(s => !s.linha)) {
+        let cima = '', baixo = '';
+        for (let i = i0; i < M.length; i++) { const b = base[i], t = b + (s.v[i] || 0); cima += (i === i0 ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(t).toFixed(1); baixo = 'L' + x(i).toFixed(1) + ' ' + y(b).toFixed(1) + baixo; base[i] = t; }
+        corpo += `<path d="${cima}${baixo}Z" fill="${s.cor}" opacity=".85"/>`;
+      }
+    }
+    for (const s of series.filter(s => tipo !== 'pilha' || s.linha)) {
+      let d = '', on = false;
+      for (let i = i0; i < M.length; i++) { const v = s.v[i]; if (v == null) { on = false; continue; } d += (on ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); on = true; }
+      corpo += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    }
+    const marcas = (mn < 0 && mx > 0 ? [mn, 0, mx] : [mn, (mn + mx) / 2, mx]).map(v => `<line x1="${pe}" x2="${W - pd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text class="eixo" x="${pe - 4}" y="${y(v) + 3}" text-anchor="end">${fmtv(v)}</text>`).join('');
+    const a0 = +M[i0].slice(0, 4), a1 = +M[M.length - 1].slice(0, 4), passo = a1 - a0 > 12 ? 5 : a1 - a0 > 5 ? 2 : 1;
+    let anos = '';
+    for (let a = a0; a <= a1; a++) { const i = M.indexOf(a + '-01'); if (i >= i0 && a % passo === 0) anos += `<text class="eixo" x="${x(i)}" y="${H - 3}" text-anchor="middle">${a}</text>`; }
+    const r = ref != null ? `<line x1="${pe}" x2="${W - pd}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unid}">${marcas}${corpo}${r}${anos}</svg>`;
+  }
+  const ultimo = v => { for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return [v[i], M[i]]; return [null, null]; };
+  const mesBr = m => m ? new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }) : '';
+  function montaSistema() {
+    const d = SIN.sub[subSel];
+    const i0 = janSel === 'tudo' ? 0 : Math.max(0, M.length - janSel * 12);
+    const F = [['hid', 'Hidráulica', '--f-uhe'], ['ter', 'Térmica', '--f-gas'], ['eol', 'Eólica', '--f-eol'], ['sol', 'Solar', '--f-ufv']];
+    const [cg, mc] = ultimo(d.carga);
+    const taxa = (f) => d[f + '_gwh'].map((g, i) => g == null || d[f + '_cortado'][i] == null || g + d[f + '_cortado'][i] < 1 ? null : 100 * d[f + '_cortado'][i] / (g + d[f + '_cortado'][i]));
+    const te = taxa('eol'), ts = taxa('sol');
+    const doze = (v) => { const a = v.slice(-12).filter(x => x != null); return a.length ? a.reduce((p, q) => p + q, 0) : null; };
+    const cort12 = ['eol', 'sol'].map(f => { const c = doze(d[f + '_cortado']), g = doze(d[f + '_gwh']); return c == null || !g ? null : 100 * c / (c + g); });
+    const [ea, me] = ultimo(d.ear), [cm, mm] = ultimo(d.cmo);
+    const blocos = [
+      `<figure><figcaption><span>Geração por fonte e carga · MWmed</span><b>carga ${fmt(cg)} em ${mesBr(mc)}</b></figcaption>
+        ${grafico({ series: [...F.map(([k, , c]) => ({ v: d[k], cor: `var(${c})` })), { v: d.carga, cor: 'var(--ink)', linha: true }], tipo: 'pilha', unid: 'MWmed', i0 })}
+        <div class="chaves">${F.map(([, r, c]) => `<span><i style="background:var(${c})"></i>${r}</span>`).join('')}<span><i style="background:var(--ink);height:2px"></i>carga</span>${subSel !== 'SIN' ? '<span>(diferença = intercâmbio com outros subsistemas)</span>' : ''}</div></figure>`,
+      `<figure><figcaption><span>Reservatórios · energia armazenada, % do máximo</span><b>${fmt(ea, 1)}% em ${mesBr(me)}</b></figcaption>
+        ${grafico({ series: [{ v: d.ear, cor: 'var(--f-uhe)' }], max: 100, unid: '%', fmtv: v => fmt(v, 0) + '%', i0 })}</figure>`,
+      subSel === 'SIN' ? `<figure><figcaption><span>Custo marginal de operação · R$/MWh</span></figcaption>
+        ${grafico({ series: ['SE', 'S', 'NE', 'N'].map((k, j) => ({ v: SIN.sub[k].cmo, cor: ['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j] })), unid: 'R$/MWh', i0 })}
+        <div class="chaves">${['SE/CO', 'Sul', 'Nordeste', 'Norte'].map((r, j) => `<span><i style="background:${['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j]}"></i>${r}</span>`).join('')}<span>(o SIN não tem CMO próprio; média das semanas)</span></div></figure>`
+        : `<figure><figcaption><span>Custo marginal de operação · R$/MWh</span><b>${fmt(cm, 0)} em ${mesBr(mm)}</b></figcaption>
+        ${grafico({ series: [{ v: d.cmo, cor: 'var(--accent)' }], unid: 'R$/MWh', i0 })}</figure>`,
+      `<figure><figcaption><span>Corte por ordem do ONS · % da geração possível</span><b>12 meses: eólica ${fmt(cort12[0], 0)}%, solar ${fmt(cort12[1], 0)}%</b></figcaption>
+        ${grafico({ series: [{ v: te, cor: 'var(--f-eol)' }, { v: ts, cor: 'var(--f-ufv)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
+        <div class="chaves"><span><i style="background:var(--f-eol)"></i>eólica (desde out/2021)</span><span><i style="background:var(--f-ufv)"></i>solar (desde 2024)</span></div></figure>`,
+    ];
+    if (subSel === 'SIN') {
+      const P = Object.keys(SIN.pais), cores = ['var(--f-uhe)', 'var(--f-eol)', 'var(--f-gas)'];
+      blocos.push(`<figure><figcaption><span>Intercâmbio internacional · MWmed (+ exporta, − importa)</span></figcaption>
+        ${grafico({ series: P.map((p, j) => ({ v: SIN.pais[p], cor: cores[j % 3] })), unid: 'MWmed', i0: Math.max(i0, M.findIndex((_, i) => P.some(p => SIN.pais[p][i] != null))) })}
+        <div class="chaves">${P.map((p, j) => `<span><i style="background:${cores[j % 3]}"></i>${esc(p)}</span>`).join('')}<span>(Itaipu não entra: a metade paraguaia chega como geração)</span></div></figure>`);
+    }
+    $('#graficos').innerHTML = blocos.join('');
+    $('#abasSub').innerHTML = Object.entries(SUBN).map(([k, r]) => `<button type="button" data-s="${k}" aria-pressed="${k === subSel}">${r}</button>`).join('');
+    $('#abasJan').innerHTML = JANS.map(([k, r]) => `<button type="button" data-j="${k}" aria-pressed="${k === janSel}">${r}</button>`).join('');
+  }
+  $('#abasSub').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { subSel = b.dataset.s; montaSistema(); } });
+  $('#abasJan').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { janSel = b.dataset.j === 'tudo' ? 'tudo' : +b.dataset.j; montaSistema(); } });
+  function sistema(on) {
+    $('#sistema').classList.toggle('aberto', on);
+    $('#btSistema').setAttribute('aria-expanded', on);
+    if (on) { montaSistema(); if (innerWidth <= 720) fecha(); }
+  }
+  $('#btSistema').addEventListener('click', () => sistema(!$('#sistema').classList.contains('aberto')));
+  $('#fecharSis').addEventListener('click', () => sistema(false));
+  if (/[?&]sistema=1/.test(location.search)) sistema(true);
 
   /* celular: o painel recolhe quando a ficha abre */
   if (innerWidth <= 720) {

@@ -30,10 +30,14 @@ Português em nomes, comentários e commits (`type: descrição em minúscula`).
   calcula fator de capacidade quando a série passa 10% da potência ANEEL.
 - **LT**: o ONS abrevia nome de subestação ("S.JOAO PIAUI II"); o casamento com o traçado EPE
   tenta o nome e depois as pontas (≤ 10 km das SE de/para, mesma tensão).
+- **Séries do SIN** (`baixa_sin.py`): `trim(id_subsistema)`; a linha 'SIN' do balanço já é o
+  total; restrição de eólica/solar é de meia hora (MWh = soma ÷ 2). O script imprime a
+  conferência de 2025 contra a gotcha.
 - Gotchas do lake: `../rodado/docs/context/gotchas/br_{aneel_dadosabertos,ons_dados_abertos,epe_webmap,aneel_sigel}.yml`.
 
 ## Verificação
 
 Sem testes automatizados ainda. Conferência visual pelo skill `terminal-browser`
 (`terminal-browser open ./index.html --split right`); a ficha abre por endereço:
-`#usina/<CodCEG>`, `#usina/~<índice>` (agregado), `#lt/<i>`, `#se/<i>`, `#gd/<i>`.
+`#usina/<CodCEG>`, `#usina/~<índice>` (agregado), `#lt/<i>`, `#se/<i>`, `#gd/<i>`; `?sistema=1` abre o
+painel de operação.

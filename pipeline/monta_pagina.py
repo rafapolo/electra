@@ -25,6 +25,7 @@ trocas = {
     "/*__REDE__*/": embutir("rede.json"),
     "/*__GERACAO__*/": embutir("geracao.json"),
     "/*__GD__*/": embutir("gd.json"),
+    "/*__SIN__*/": embutir("sin.json"),
 }
 pagina = tpl
 for k, v in trocas.items():

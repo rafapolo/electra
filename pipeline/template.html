@@ -881,6 +881,8 @@
   const dica = $('#dica');
   map.on('mousemove', e => {
     if (TOQUE.matches) return;
+    // no tour o mapa é só para ver: sem dica nem clique
+    if (document.body.classList.contains('em-tour')) { dica.style.display = 'none'; map.getCanvas().style.cursor = ''; return; }
     const h = acha(e.point);
     map.getCanvas().style.cursor = h ? 'pointer' : '';
     if (!h) { dica.style.display = 'none'; return; }
@@ -889,7 +891,7 @@
     dica.style.left = x + 'px'; dica.style.top = (e.originalEvent.clientY + 14) + 'px';
   });
   map.on('mouseout', () => { dica.style.display = 'none'; });
-  map.on('click', e => { const h = acha(e.point); if (h) abre(h.tipo, h.i, false); else fecha(); });
+  map.on('click', e => { if (document.body.classList.contains('em-tour')) return; const h = acha(e.point); if (h) abre(h.tipo, h.i, false); else fecha(); });
 
   /* ---------- busca ---------- */
   const indice = [];

@@ -157,7 +157,7 @@
     };
     TOUR.on = true;
     fecha();
-    Som.entra(); marcasBarra(); medeProximidade();
+    Som.entra(); marcasBarra(); medeProximidade(); maos(false);
     document.body.classList.add('em-tour');
     elT('tour').hidden = false;
     // realce de cinema: o traçado escolhido em âmbar e grosso
@@ -171,7 +171,7 @@
   function sairTour() {
     if (!TOUR.on) return;
     TOUR.on = false; clearTimeout(TOUR.timer); clearInterval(TOUR.relogio); map.stop();
-    Som.sai();
+    Som.sai(); maos(true);
     if (TOUR.lugar) { TOUR.lugar.remove(); TOUR.lugar = null; }
     const s = TOUR.salvo;
     elT('tour').classList.remove('aberto');
@@ -237,8 +237,10 @@
     else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); pausa(); }
     else if (e.key === 'm' || e.key === 'M') Som.alterna();
   });
-  // mexer no mapa durante o tour pausa (a câmera é de quem mexe)
-  ['mousedown', 'touchstart', 'wheel'].forEach(ev => map.getCanvas().addEventListener(ev, () => { if (TOUR.on && !TOUR.pausa) pausa(); }, { passive: true }));
+  // durante o tour o mapa não responde a clique, arrasto, roda nem teclado: a câmera é do roteiro
+  // (clicar pausava e abria ficha escondida, e o tour parecia congelado); pausar é pelo ❚❚ ou espaço
+  const MAOS = ['dragPan', 'scrollZoom', 'boxZoom', 'dragRotate', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
+  const maos = on => MAOS.forEach(h => map[h] && map[h][on ? 'enable' : 'disable']());
   // inspeção: a cena voa e para ali, sem relógio nem deriva (para ajustar câmera olhando captura)
   const parada = async i => { await cena(i); clearTimeout(TOUR.timer); TOUR.deriva = null; };
   window.tourCena = i => { elT('tour-inicio').hidden = true; if (!TOUR.on) entraTour().then(() => setTimeout(() => parada(i), 600)); else parada(i); };

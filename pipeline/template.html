@@ -117,8 +117,9 @@
     color: var(--ink); font: inherit;
   }
   #busca input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* fundo opaco: a lista fica por cima das camadas do painel, e o vidro deixava o texto delas atravessar */
   #sugestoes { list-style: none; margin: 4px 0 0; padding: 4px; position: absolute; left: 0; right: 0; z-index: 5;
-    background: var(--vidro); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--sombra); max-height: 300px; overflow: auto; }
+    background: var(--terra); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--sombra); max-height: 300px; overflow: auto; }
   #sugestoes:empty { display: none; }
   #sugestoes li { padding: 5px 8px; border-radius: 6px; cursor: pointer; display: grid; gap: 1px; }
   #sugestoes li[aria-selected="true"], #sugestoes li:hover { background: var(--rule); }
@@ -601,13 +602,18 @@
   /* ---------- mapa ---------- */
   const corKv = () => ['step', ['get', 'kv'], cor('--kv-0'), 300, cor('--kv-1'), 400, cor('--kv-2'), 480, cor('--kv-3'), 590, cor('--kv-4')];
   const corClasse = () => ['match', ['get', 'c'], ...CLASSES.flatMap(([c], i) => [i, cor(VAR_CLASSE(c))]), '#888'];
+  // caixa da terra firme (Acre a Ponta do Seixas, Chuí a Oiapoque); com o oceano a leste o país saía torto para a esquerda
+  const BRASIL = [[-74.1, -33.8], [-34.7, 5.3]];
+  // no celular: botões em cima, folha de baixo recolhida (~150 px) embaixo
+  const folgaInicial = () => innerWidth > 720 ? { top: 30, bottom: 30, left: 340, right: 20 } : { top: 64, bottom: 160, left: 8, right: 8 };
   const map = new maplibregl.Map({
     // vista panorâmica: inclina até 75° e gira (botão direito ou Ctrl + arrastar; dois dedos no celular), sem relevo
     container: 'mapa', attributionControl: false, dragRotate: true, pitchWithRotate: true, maxPitch: 75,
     // tela 3× (celular) desenha 2,25× mais pixels que 2× sem diferença visível em círculos e linhas
     pixelRatio: Math.min(devicePixelRatio || 1, 2),
-    bounds: [[-74.5, -34.5], [-28.5, 5.8]], fitBoundsOptions: { padding: innerWidth > 720 ? { top: 30, bottom: 30, left: 340, right: 20 } : { top: 12, bottom: 170, left: 8, right: 8 } },
-    maxBounds: [[-95, -48], [-10, 18]], minZoom: 2.5, maxZoom: 15,
+    bounds: BRASIL, fitBoundsOptions: { padding: folgaInicial() },
+    // folga de latitude grande: com -48..18 uma tela alta (celular) não podia afastar o bastante e cortava o Acre
+    maxBounds: [[-110, -60], [5, 30]], minZoom: 2.5, maxZoom: 15,
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': cor('--fundo') } }] },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-right');
@@ -617,14 +623,13 @@
 
   // raio ∝ √potência, com teto de 60 px: de perto, Belo Monte cobriria a tela
   // anel da seleção: o mesmo raio do círculo escolhido (k e mw vêm na feição) mais uma folga, para contornar o círculo inteiro
+  // abaixo de 3,8 (o Brasil inteiro no desktop) o fator cai pela metade a cada nível de zoom, junto com o mapa:
+  // num celular o país aparece em 2,6–2,8 e Belo Monte e Tucuruí cobriam o Pará
+  const PASSOS = [[1.8, 0.152, 0.8], [2.8, 0.304, 1], [3.8, 0.6085, 1.2], [6, 1.1, 2], [10, 3.5, 4]];
   const raioSel = ['interpolate', ['exponential', 2], ['zoom'],
-    3, ['+', 3, ['min', 60, ['max', 1.2, ['*', ['*', 0.55, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]],
-    6, ['+', 3, ['min', 60, ['max', 2, ['*', ['*', 1.1, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]],
-    10, ['+', 3, ['min', 60, ['max', 5, ['*', ['*', 3.5, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]]];
+    ...PASSOS.flatMap(([z, f, m]) => [z, ['+', 3, ['min', 60, ['max', m, ['*', ['*', f, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]]])];
   const raioMW = (k, campo = 'mw') => ['interpolate', ['exponential', 2], ['zoom'],
-    3, ['min', 60, ['max', 1.2, ['*', k * 0.55, ['sqrt', ['get', campo]]]]],
-    6, ['min', 60, ['max', 2, ['*', k * 1.1, ['sqrt', ['get', campo]]]]],
-    10, ['min', 60, ['max', 4, ['*', k * 3.5, ['sqrt', ['get', campo]]]]]];
+    ...PASSOS.flatMap(([z, f, m]) => [z, ['min', 60, ['max', m, ['*', k * f, ['sqrt', ['get', campo]]]]]])];
 
   function pinta() {
     map.setPaintProperty('fundo', 'background-color', cor('--fundo'));

@@ -51,8 +51,8 @@ comercial). Ler a gotcha `gas_gtp_e_gwp_repetem_inventario` antes.
   "Industrial") ou térmica parada (Uruguaiana 640 MW e Porto Velho 355 MW com 0 TWh em 2024).
   Sistemas isolados (Cruzeiro do Sul, 172 kt) emitem no SEEG mas não têm série no ONS.
 
-Usos possíveis, nenhum feito:
+Usos (feitos em 2026-11-28, commit `18d2e4e`):
 
-- [ ] Ficha da usina: emissão estimada (geração ONS × fator do município pelo SEEG) e t/MWh.
-- [ ] Painel do sistema: série anual de emissões ao lado da geração térmica.
-- [ ] Tour: a seca de 2021 em emissões (33,0 → 57,6 Mt de 2020 para 2021), junto do corte e do risco de preço.
+- [x] Ficha da usina: emissão estimada (geração ONS × fator do município pelo SEEG) e t/MWh.
+- [x] Painel do sistema: série anual de emissões ao lado da geração térmica.
+- [x] Tour: a seca de 2021 em emissões (33,0 → 57,6 Mt de 2020 para 2021), junto do corte e do risco de preço.

@@ -12,6 +12,10 @@ planned projects, rooftop solar in 5,561 municipalities, monthly generation per 
 marginal cost, wind and solar curtailment, international exchange). Open data from ANEEL, ONS,
 EPE and IBGE. One self-contained HTML file.
 
+**[2-minute tour](https://rafapolo.github.io/electra/?tour=)** — thirteen cinematic scenes with generated music (the 60 Hz hum
+of the grid grows as the camera nears the high-voltage lines), each fact checked twice
+against the data ([`design/tour.md`](design/tour.md)).
+
 ---
 
 ## Electra — a energia elétrica do Brasil (pt-BR)

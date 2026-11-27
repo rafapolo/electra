@@ -26,6 +26,7 @@
 <meta name="twitter:image:alt" content="Map of Brazil with power plants as circles sized by capacity, coloured by source, over the violet web of high-voltage transmission lines">
 <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0e12" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -50,6 +51,7 @@
     --vidro:  rgba(250, 250, 249, .93);
     --sombra: 0 6px 26px rgba(18, 22, 28, .14);
     --accent: #c98a00;
+    --icone-filtro: none;
     /* fontes de geração: categórica. Água em azuis, vento em verde-água, sol em âmbar,
        fóssil em terra e cinza, biomassa em verde, nuclear em magenta. */
     --f-uhe: #1f5fb4; --f-pch: #4b8fdc; --f-cgh: #8dbcef; --f-eol: #13a08b; --f-ufv: #e8a500;
@@ -74,6 +76,7 @@
       --vidro:  rgba(18, 22, 28, .92);
       --sombra: 0 6px 26px rgba(0, 0, 0, .5);
       --accent: #f5b301;
+      --icone-filtro: invert(.92);
       --f-uhe: #4d8fe6; --f-pch: #79aef0; --f-cgh: #a9cdf6; --f-eol: #2cc9ae; --f-ufv: #ffc21a;
       --f-gas: #ff7a3d; --f-oleo: #c2794e; --f-carv: #9a9a9a; --f-bio: #6cc240; --f-utn: #ff4fa8; --f-out: #6b6b6b;
       --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
@@ -85,7 +88,7 @@
     color-scheme: dark;
     --fundo:  #0b0e12; --terra: #151a21; --uf: #2f3843;
     --ink: #eef1f4; --ink-2: #a9b3be; --ink-3: #7d8894; --rule: #28303a;
-    --vidro: rgba(18, 22, 28, .92); --sombra: 0 6px 26px rgba(0, 0, 0, .5); --accent: #f5b301;
+    --vidro: rgba(18, 22, 28, .92); --sombra: 0 6px 26px rgba(0, 0, 0, .5); --accent: #f5b301; --icone-filtro: invert(.92);
     --f-uhe: #4d8fe6; --f-pch: #79aef0; --f-cgh: #a9cdf6; --f-eol: #2cc9ae; --f-ufv: #ffc21a;
     --f-gas: #ff7a3d; --f-oleo: #c2794e; --f-carv: #9a9a9a; --f-bio: #6cc240; --f-utn: #ff4fa8; --f-out: #6b6b6b;
     --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
@@ -122,9 +125,21 @@
   #sugestoes small { color: var(--ink-3); font-size: 11px; }
 
   .camadas { display: grid; gap: 2px; }
-  .camadas label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
-  .camadas input { accent-color: var(--accent); margin: 0; }
+  .camadas label { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer;
+    color: var(--ink-2); transition: background .12s, color .12s; user-select: none; }
+  .camadas label:hover { background: var(--rule); }
+  .camadas label:has(input:checked) { color: var(--ink); }
+  .camadas label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  /* interruptor: o estado se lê de longe e o alvo é a linha inteira */
+  .camadas input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 16px; margin: 0; border-radius: 999px;
+    background: var(--rule); border: 1px solid var(--ink-3); position: relative; cursor: pointer; transition: background .15s, border-color .15s; }
+  .camadas input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--ink-3); transition: transform .15s, background .15s; }
+  .camadas input:checked { background: var(--accent); border-color: var(--accent); }
+  .camadas input:checked::after { transform: translateX(12px); background: var(--fundo); }
+  .camadas input:focus-visible { outline: none; }
   .camadas .n { margin-left: auto; color: var(--ink-3); font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .camadas input, .camadas input::after, .camadas label { transition: none; } }
 
   #fontes { display: grid; gap: 1px; }
   #fontes button {
@@ -142,12 +157,14 @@
   #tensoes span { display: inline-flex; align-items: center; gap: 4px; }
   #tensoes i { display: inline-block; width: 16px; border-radius: 2px; }
 
-  #ficha { top: 16px; right: 16px; width: 360px; max-height: calc(100% - 32px); overflow: auto; padding: 16px; display: none; }
+  #ficha { top: 56px; right: 16px; width: 360px; max-height: calc(100% - 72px); overflow: auto; padding: 16px; display: none; }
   #ficha.aberta { display: block; }
   #ficha .tipo { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 6px; }
-  #ficha h3 { margin: 6px 28px 2px 0; font-size: 18px; line-height: 1.2; }
+  #ficha h3 { position: sticky; top: -16px; z-index: 1; margin: 2px -16px 2px; padding: 6px 48px 6px 16px; background: var(--vidro);
+    font-size: 19px; font-weight: 650; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere;
+    hyphens: auto; }
   #ficha .onde { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
-  #fechar { position: absolute; top: 10px; right: 10px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink-3); padding: 4px 6px; border-radius: 6px; }
+  #fechar { position: absolute; z-index: 2; top: 10px; right: 10px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink-3); padding: 4px 6px; border-radius: 6px; }
   #fechar:hover { background: var(--rule); color: var(--ink); }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
   dt { color: var(--ink-3); }
@@ -183,27 +200,106 @@
   #fecharSis { margin-left: auto; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink-3); padding: 0 6px; border-radius: 6px; }
   #dica { position: fixed; pointer-events: none; padding: 5px 8px; font-size: 12px; border-radius: 6px; display: none; z-index: 9; max-width: 280px; }
   #carregando { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fundo); z-index: 20; color: var(--ink-2); }
-  #rodape { font-size: 11px; color: var(--ink-3); margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
-  #rodape button { background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 11px; }
   .maplibregl-ctrl-attrib { display: none; }
 
   #alca { display: none; }
-  #linguas { position: absolute; top: 12px; right: 12px; display: flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+  /* canto de cima: tour e idioma juntos */
+  #canto { position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 8; display: flex; gap: 8px; align-items: center; }
+  body.em-tour #canto, body.em-tour #btNotas, body.em-tour #notas { display: none !important; }
+  #linguas { display: flex;
+    border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: var(--vidro); box-shadow: var(--sombra);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   #linguas button { border: 0; background: none; padding: 3px 9px; font: 600 11px/1.2 var(--mono); cursor: pointer; color: var(--ink-3); }
   #linguas button[aria-pressed="true"] { background: var(--ink); color: var(--fundo); }
-  #lado h1 { padding-right: 70px; }
+
+  #btTour { border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); box-shadow: var(--sombra);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 999px; padding: 4px 12px; font: 600 11px/1.2 var(--mono); cursor: pointer; }
+  #btTour:hover, #btTour:focus-visible { background: var(--accent); color: var(--fundo); outline: none; }
+  /* notas e fontes: botão no canto de baixo, painel acima dele; o zoom sobe para dar lugar */
+  #btNotas { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5;
+    border: 1px solid var(--rule); background: var(--vidro); color: var(--ink-2); box-shadow: var(--sombra); border-radius: 999px;
+    padding: 5px 12px; font: 12px/1.2 var(--sans); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #btNotas:hover, #btNotas:focus-visible, #btNotas[aria-expanded="true"] { color: var(--ink); border-color: var(--accent); outline: none; }
+  /* o CSS da MapLibre entra depois deste: o #mapa dá a especificidade que vence */
+  #mapa .maplibregl-ctrl-bottom-right { bottom: 46px; }
+  #notas { right: max(16px, env(safe-area-inset-right)); bottom: 58px; width: 380px; max-height: calc(100% - 140px); overflow: auto; padding: 16px; display: none; z-index: 7; }
+  #notas.aberto { display: block; }
+  #notas h3 { margin: 0 28px 4px 0; font-size: 16px; }
+  #notas h4 { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 14px 0 4px; }
+  #notas .nota { font-size: 12px; color: var(--ink-2); margin: 6px 0 0; }
+  #notas .nota:empty { display: none; }
+  #notas a { color: var(--ink); }
+  .fontesLista { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--ink-2); }
+  .fontesLista li { margin: 3px 0; }
+  #fecharNotas { position: absolute; top: 10px; right: 10px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink-3); padding: 4px 6px; border-radius: 6px; }
+  .notasPe { margin-top: 12px; }
+  .notasPe button { background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12px; color: var(--ink-2); }
+  /* controles da MapLibre no tema da página (no escuro o ícone preto vira claro) */
+  .maplibregl-ctrl-group { background: var(--vidro) !important; border: 1px solid var(--rule); box-shadow: var(--sombra) !important; backdrop-filter: blur(10px); }
+  .maplibregl-ctrl-group button + button { border-top: 1px solid var(--rule) !important; }
+  .maplibregl-ctrl-group button:hover { background-color: var(--rule) !important; }
+  .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: var(--icone-filtro); }
+  /* contagens das camadas: o número não quebra, só o nome */
+  .camadas label { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 8px; }
+  .camadas label input { align-self: center; }
+  .camadas .n { white-space: nowrap; text-align: right; }
+
+  /* tour: faixas de cinema; fora delas, só o mapa (e o painel do sistema nas cenas dele) */
+  body.em-tour #lado, body.em-tour #ficha, body.em-tour #dica, body.em-tour .maplibregl-ctrl-bottom-right { display: none !important; }
+  #tour { position: fixed; inset: 0; pointer-events: none; z-index: 30; --cine: #000; }
+  #tour .faixa { position: absolute; left: 0; right: 0; background: var(--cine); color: #f4f4f2; pointer-events: auto;
+    transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  #tour .cima { top: 0; height: clamp(44px, 9vh, 84px); display: flex; align-items: center; justify-content: space-between;
+    padding: env(safe-area-inset-top) calc(24px + env(safe-area-inset-right)) 0 calc(24px + env(safe-area-inset-left)); transform: translateY(-100%); }
+  #tour .baixo { bottom: 0; min-height: clamp(120px, 21vh, 190px); padding: 18px calc(24px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+    transform: translateY(100%); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px 24px; }
+  #tour.aberto .faixa { transform: none; }
+  .tour-marca { font: 600 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #f5b301; }
+  #tour-texto { max-width: 920px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  #tour-texto.visivel { opacity: 1; transform: none; }
+  #tour-kicker { font: 600 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #f5b301; margin-bottom: 6px; }
+  #tour-frase { margin: 0; font-size: clamp(17px, 2.1vw, 26px); line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
+  .tour-ctrl { display: flex; gap: 6px; }
+  .tour-ctrl button { background: none; border: 1px solid #444; color: #ddd; border-radius: 8px; min-width: 40px; height: 36px; padding: 0 10px;
+    font: 600 13px/1 var(--mono); cursor: pointer; }
+  .tour-ctrl button:hover, .tour-ctrl button:focus-visible { border-color: #f5b301; color: #fff; outline: none; }
+  .tour-barra { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font: 11px/1 var(--mono); color: #888; }
+  .tour-trilho { position: relative; flex: 1; height: 3px; background: #2a2a2a; border-radius: 2px; }
+  .tour-trilho > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #f5b301; border-radius: 2px; }
+  #tour-marcas i { position: absolute; top: -2px; width: 1px; height: 7px; background: #000; opacity: .9; }
+  .tour-ctrl #tour-som.mudo { text-decoration: line-through; color: #777; }
+  #tour-som-aviso { border: 1px solid #f5b301; background: none; color: #f5b301; border-radius: 999px; padding: 5px 12px; font: 600 12px/1 var(--mono); cursor: pointer; }
+  .tour-lugar { display: grid; place-items: center; pointer-events: none; }
+  .tour-lugar i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f5b301; box-shadow: 0 0 0 4px rgba(245,179,1,.18); animation: pulsa 2.2s ease-out infinite; }
+  .tour-lugar span { position: absolute; left: 26px; top: -8px; white-space: nowrap; font: 600 13px/1 var(--mono); color: #fff;
+    background: rgba(0,0,0,.72); padding: 5px 8px; border-radius: 4px; letter-spacing: .04em; }
+  @keyframes pulsa { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  body.em-tour #sistema.aberto { top: calc(clamp(44px, 9vh, 84px) + 14px); bottom: calc(clamp(120px, 21vh, 190px) + 14px); left: auto; right: 16px;
+    width: min(760px, 56vw); max-height: none; z-index: 31; }
+  body.em-tour #fecharSis, body.em-tour #abasSub, body.em-tour #abasJan { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #tour .faixa, #tour-texto { transition: none; } .tour-lugar i { animation: none; } }
   html, body { height: 100dvh; overscroll-behavior: none; }
   @media (max-width: 720px) {
     /* folhas de baixo (como no cantography): alças, áreas seguras do notch e da barra de
        início, 100dvh, campo de 16px para o iOS não dar zoom no foco */
-    #lado, #ficha, #sistema { left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: 16px 16px 0 0;
+    #lado, #ficha, #sistema, #notas { left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: 16px 16px 0 0;
       border-bottom: 0; padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right));
       padding-bottom: calc(14px + env(safe-area-inset-bottom)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     #lado { max-height: min(78dvh, calc(var(--vvh, 100dvh) - 56px)); padding-top: 4px; transition: max-height .25s ease; z-index: 4; }
     #lado.recolhido { max-height: calc(150px + env(safe-area-inset-bottom)); overflow: hidden; }
-    #lado.recolhido > :not(#alca):not(#linguas):not(h1):not(#busca):not(.sub) { visibility: hidden; }
+    #lado.recolhido > :not(#alca):not(h1):not(#busca):not(.sub) { visibility: hidden; }
     #lado.recolhido .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
-    #linguas { top: 26px; right: calc(14px + env(safe-area-inset-right)); }
+    #canto { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
+    #btTour { padding: 7px 12px; font-size: 12px; }
+    #btNotas { top: calc(56px + env(safe-area-inset-top)); bottom: auto; right: calc(10px + env(safe-area-inset-right)); padding: 7px 12px; }
+    #notas { max-height: min(75dvh, calc(var(--vvh, 100dvh) - 60px)); padding-top: 16px; z-index: 9; }
+    #tour .baixo { grid-template-columns: 1fr; min-height: 0; padding-top: 14px; }
+    #tour-frase { font-size: 17px; }
+    .tour-ctrl { justify-content: space-between; }
+    .tour-ctrl button { flex: 1; height: 40px; }
+    body.em-tour #sistema.aberto { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(100% - 100dvh + 230px);
+      max-height: 40dvh; border-radius: 12px; padding-bottom: 12px; }
     #linguas button { padding: 7px 11px; font-size: 12px; }
     #alca { display: flex; justify-content: center; width: 100%; height: 22px; padding: 0; margin: 0 0 2px; border: 0; background: none; cursor: grab; touch-action: none; }
     #alca span { width: 40px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .5; margin-top: 8px; }
@@ -212,7 +308,7 @@
     #busca input { font-size: 16px; padding: 10px 12px; }
     #sugestoes { position: static; max-height: 40dvh; box-shadow: none; }
     #ficha { max-height: min(58dvh, calc(var(--vvh, 100dvh) - 80px)); padding-top: 16px; z-index: 6; }
-    #ficha h3 { font-size: 17px; }
+    #ficha h3 { font-size: 17px; top: -16px; padding-right: 52px; }
     .destaque { gap: 12px; flex-wrap: wrap; }
     .destaque b { font-size: 18px; }
     #fechar { width: 40px; height: 40px; font-size: 24px; top: 6px; right: 6px; }
@@ -235,9 +331,14 @@
 <div id="mapa" role="application" data-ta="mapa" aria-label="Mapa do sistema elétrico brasileiro"></div>
 <div id="carregando" data-t="carregando">Loading power plants and the transmission grid…</div>
 
+<div id="canto">
+  <button type="button" id="btTour" data-ta="tourBtRot" aria-label="Tour de 2 minutos"><span data-t="tourBt">▶ Tour</span></button>
+  <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR">PT</button><button type="button" data-l="en" lang="en">EN</button></div>
+</div>
+<button type="button" id="btNotas" aria-expanded="false" aria-controls="notas"><span aria-hidden="true">ⓘ</span> <span data-t="notasH">Notas e fontes</span></button>
+
 <aside id="lado" class="painel" data-ta="lado" aria-label="Camadas e legenda">
   <button type="button" id="alca" aria-expanded="true" aria-controls="lado" data-ta="alca" aria-label="Mostrar ou esconder camadas e legenda"><span></span></button>
-  <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR">PT</button><button type="button" data-l="en" lang="en">EN</button></div>
   <h1><span class="raio">⚡</span> <span data-t="h1">A energia elétrica do Brasil</span></h1>
   <p class="sub"><span data-t="sub">De onde vem, por onde passa e onde chega.</span> <span id="totais" class="num"></span></p>
   <div id="busca">
@@ -260,20 +361,32 @@
   <h2 data-t="fontesH">Fontes · potência fiscalizada</h2>
   <div class="barra" id="barraFontes" aria-hidden="true"></div>
   <div id="fontes"></div>
-  <p class="nota" data-t="fontesNota">Toque numa fonte para ligá-la ou desligá-la no mapa. O tamanho do círculo é a potência. A potência inclui os sistemas individuais.</p>
-  <p class="nota" id="nInd"></p>
 
   <h2 data-t="tensaoH">Tensão da transmissão</h2>
   <div id="tensoes"></div>
-  <p class="nota" id="tensaoNota"></p>
 
-  <div id="rodape">
-    <span data-t="dados">Dados: ANEEL (SIGA, geração distribuída), ONS (rede básica, geração por usina, operação), EPE (traçados e obras), IBGE (malhas).</span>
-    <span id="retratos"></span>
-    <div style="margin-top:6px"><button type="button" id="tema">Tema: sistema</button></div>
-  </div>
 </aside>
 
+<aside id="notas" class="painel" data-ta="notasH" aria-label="Notas e fontes">
+  <button id="fecharNotas" type="button" data-ta="fechar" aria-label="Fechar">×</button>
+  <h3 data-t="notasH">Notas e fontes</h3>
+  <h4 data-t="notasComoLer">Como ler o mapa</h4>
+  <p class="nota" data-t="fontesNota"></p>
+  <p class="nota" id="nInd"></p>
+  <p class="nota" id="tensaoNota"></p>
+  <p class="nota" id="notaAprox"></p>
+  <p class="nota" data-t="notaPriv"></p>
+  <h4 data-t="notasFontes">Fontes</h4>
+  <ul class="fontesLista">
+    <li><a href="https://dadosabertos.aneel.gov.br/" rel="noopener" target="_blank">ANEEL</a> — <span data-t="fAneel"></span></li>
+    <li><a href="https://dados.ons.org.br/" rel="noopener" target="_blank">ONS</a> — <span data-t="fOns"></span></li>
+    <li><a href="https://gisepeprd2.epe.gov.br/WebMapEPE/" rel="noopener" target="_blank">EPE</a> — <span data-t="fEpe"></span></li>
+    <li><a href="https://www.ibge.gov.br/geociencias/" rel="noopener" target="_blank">IBGE</a> — <span data-t="fIbge"></span></li>
+  </ul>
+  <p class="nota" id="retratos"></p>
+  <p class="nota"><span data-t="notaCodigo"></span> <a href="https://github.com/rafapolo/electra" rel="noopener" target="_blank">github.com/rafapolo/electra</a> · MapLibre GL (BSD-3)</p>
+  <div class="notasPe"><button type="button" id="tema">Tema: sistema</button></div>
+</aside>
 <aside id="ficha" class="painel" aria-live="polite" data-ta="ficha" aria-label="Ficha">
   <button id="fechar" type="button" data-ta="fecharFicha" aria-label="Fechar ficha">×</button>
   <div id="fichaCorpo"></div>
@@ -287,7 +400,23 @@
   <p class="nota" data-t="sisNota"></p>
 </section>
 <div id="dica" class="painel"></div>
+<div id="tour" hidden role="dialog" aria-modal="false" data-ta="tourBtRot" aria-label="Tour">
+  <div class="faixa cima"><span class="tour-marca">⚡ Electra</span>
+    <button type="button" id="tour-som-aviso" hidden data-t="tourSomAviso">♪ Toque para ligar o som</button></div>
+  <div class="faixa baixo">
+    <div id="tour-texto" aria-live="polite"><div id="tour-kicker"></div><p id="tour-frase"></p></div>
+    <div class="tour-ctrl">
+      <button type="button" id="tour-ant" data-ta="tourAnt" aria-label="Cena anterior">←</button>
+      <button type="button" id="tour-pausa" data-ta="tourPausa" aria-label="Pausar">❚❚</button>
+      <button type="button" id="tour-prox" data-ta="tourProx" aria-label="Próxima cena">→</button>
+      <button type="button" id="tour-som" data-ta="tourSom" aria-label="Som" aria-pressed="true">♪</button>
+      <button type="button" id="tour-sair" data-ta="tourSair" aria-label="Sair do tour">✕ esc</button>
+    </div>
+    <div class="tour-barra"><span id="tour-tempo" class="num">0:00</span><div class="tour-trilho"><i id="tour-prog"></i><span id="tour-marcas"></span></div><span id="tour-tempo-total" class="num"></span></div>
+  </div>
+</div>
 
+<script id="roteiro" type="application/json">/*__ROTEIRO__*/</script>
 <script id="maplibre" type="text/plain">/*__MAPLIBRE__*/</script>
 <script id="maplibreCss" type="text/plain">/*__MAPLIBRECSS__*/</script>
 <script id="dUf" type="text/plain">/*__UF__*/</script>
@@ -302,7 +431,8 @@
   /*__I18N__*/
   /* idioma: ?lang= na URL > escolha guardada > inglês (padrão) */
   const LINGUAS = ['pt', 'en'];
-  let L = (location.search.match(/[?&]lang=(pt|en)/) || [])[1];
+  // ?tour=en / ?tour=pt também escolhem o idioma (e abrem o tour)
+  let L = (location.search.match(/[?&]lang=(pt|en)/) || location.search.match(/[?&]tour=(pt|en)/) || [])[1];
   if (!L) { try { L = localStorage.getItem('electra-lingua'); } catch (e) {} }
   if (!LINGUAS.includes(L)) L = 'en';
   let LOC = L === 'pt' ? 'pt-BR' : 'en-US';
@@ -389,6 +519,7 @@
     $('#nSe').textContent = fmt(seEx.length);
     $('#nPlan').textContent = fmt(ltPl.length + sePl.length);
     $('#retratos').textContent = t('retratos', data(U.data), GD ? data(GD.data) : '…');
+    $('#notaAprox').textContent = t('notaAprox', fmt(U.ap.filter(a => a === 1).length));
     if (GD) $('#nGd').textContent = fmt(GD.kw.reduce((a, b) => a + b, 0) / 1e6, 1) + ' GW';
   }
   function data(d) { return d ? new Date(d + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; }
@@ -830,6 +961,16 @@
   $('#fecharSis').addEventListener('click', () => sistema(false));
   if (/[?&]sistema=1/.test(location.search)) sistema(true);
 
+  /* ---------- notas e fontes ---------- */
+  function notas(on) {
+    $('#notas').classList.toggle('aberto', on);
+    $('#btNotas').setAttribute('aria-expanded', on);
+    if (on) { if (CELULAR.matches) { fecha(); recolhe(true); } $('#fecharNotas').focus({ preventScroll: true }); }
+  }
+  $('#btNotas').addEventListener('click', () => notas(!$('#notas').classList.contains('aberto')));
+  $('#fecharNotas').addEventListener('click', () => { notas(false); $('#btNotas').focus({ preventScroll: true }); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('#notas').classList.contains('aberto')) notas(false); });
+
   /* ---------- idioma ---------- */
   function trocaLingua(nova) {
     if (nova === L) return;
@@ -842,6 +983,9 @@
     if (q.value) sugere();
   }
   $('#linguas').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) trocaLingua(b.dataset.l); });
+
+/*__SOM__*/
+/*__TOUR__*/
 
   /* ---------- celular: o painel lateral vira folha de baixo ---------- */
   function recolhe(sim) {

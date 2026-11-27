@@ -37,6 +37,27 @@ Português em nomes, comentários e commits (`type: descrição em minúscula`).
   com área segura, `dvh`/`--vvh` e campo de 16 px; toque com alvo de 14 px e sem dica.
 - `og.jpg` sai do chromium embutido do Playwright a 1200 × 630 (nunca o Chrome instalado).
 
+## Tour
+
+`?tour=` (ou `?tour`, `?tour=1`; idioma padrão), `?tour=en` ou `?tour=pt` (escolhem o idioma), ou o botão ▶ Tour. Roteiro em `design/tour.json` (EN e PT por cena), injetado pelo
+`monta_pagina.py` no marcador `/*__ROTEIRO__*/`; o motor é `pipeline/tour.js` (marcador
+`/*__TOUR__*/`, dentro da IIFE). **Os números e frases foram conferidos por duas vias em
+`design/tour.md`: só as câmeras se ajustam**, olhando capturas (`window.tourCena(i)` põe a cena
+i parada; `window.tourCamera()` lê a câmera). A duração sai da frase (1,5 s + 65 ms por
+caractere, entre 7 e 16 s): hoje ~106 s, teto de 2 min. Durante o tour a inclinação vai a 60°,
+os círculos deitam no chão (`circle-pitch-alignment: map`) e crescem; Esc devolve camadas,
+fontes, painel e câmera. `?rapido=N` acelera o relógio. Uma barra só cobre o tour inteiro
+(`inicioDe`/`total`), com marcas nas viradas de cena e o tempo corrido.
+
+**Som** (`pipeline/som.js`, marcador `/*__SOM__*/`, no molde do `../cantography`): Web Audio
+gerado na hora, sem arquivo. Cadeia de saída com corte de 30 Hz, compressor, limitador e teto
+suave; sala de 3 s de ruído; pad de duas serras desafinadas por cena (acordes em ré, tabela
+`CENAS` por `id` do roteiro); sinos FM; texturas por cena (água, 60 Hz da linha, vento, vento
+picotado no corte, seca). **Quanto mais perto, mais ruído elétrico**: `Som.perto(p)` recebe do
+mapa zoom × linhas de alta tensão a até 160 px do centro (pesadas pela tensão) e sobe volume,
+brilho e faíscas do zumbido de 60 Hz. O ♪ (ou M) liga e desliga, guardado em `electra-som`;
+tour aberto por link toca mudo até o primeiro gesto (aviso "♪ Tap to turn the sound on").
+
 ## Armadilhas
 
 - **Privacidade**: nada por pessoa sai do lake. A GD é agregada por município no beelink (sem

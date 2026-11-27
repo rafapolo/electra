@@ -1,0 +1,410 @@
+{
+  "cenas": [
+    {
+      "id": "abertura",
+      "kicker_en": "Brazil’s electricity",
+      "kicker": "A energia elétrica do Brasil",
+      "frase_en": "220.9 GW from 6,792 power plants. Almost half of it comes from falling water.",
+      "frase": "220,9 GW em 6.792 usinas. Quase metade vem da água que cai.",
+      "camera": {
+        "center": [
+          -52.5,
+          -14.6
+        ],
+        "zoom": 3.75,
+        "pitch": 0,
+        "bearing": 0
+      },
+      "deriva": {
+        "zoom": 0.15,
+        "bearing": 0
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": null
+    },
+    {
+      "id": "belo-monte",
+      "kicker_en": "Belo Monte · Xingu River",
+      "kicker": "Belo Monte · rio Xingu",
+      "frase_en": "The largest plant is Belo Monte, on the Xingu: 11.2 GW since 2016. Tucuruí, 8.5 GW, sits 250 km east.",
+      "frase": "A maior usina é Belo Monte, no Xingu: 11,2 GW desde 2016. Tucuruí, com 8,5 GW, fica 250 km a leste.",
+      "camera": {
+        "center": [
+          -50.7,
+          -3.55
+        ],
+        "zoom": 6.9,
+        "pitch": 45,
+        "bearing": -12
+      },
+      "deriva": {
+        "zoom": 0.3,
+        "bearing": 10
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": true,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": [
+        "UHE",
+        "PCH",
+        "CGH"
+      ],
+      "realce": {
+        "tipo": "usina",
+        "ceg": "UHE.PH.PA.030354-2.1"
+      },
+      "lugar": {
+        "nome": "Belo Monte",
+        "lon": -51.775,
+        "lat": -3.1268
+      }
+    },
+    {
+      "id": "linha-cc",
+      "kicker_en": "±800 kV · direct current",
+      "kicker": "±800 kV · corrente contínua",
+      "frase_en": "Its power runs 2,518 km south to Rio de Janeiro on an 800 kV direct-current line, in service since 2019.",
+      "frase": "A energia desce 2.518 km até o Rio de Janeiro por uma linha de 800 kV em corrente contínua, em operação desde 2019.",
+      "camera": {
+        "fit": "realce",
+        "pitch": 30,
+        "bearing": 0
+      },
+      "deriva": {
+        "zoom": 0.12,
+        "bearing": -6
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": [
+        "UHE"
+      ],
+      "realce": {
+        "tipo": "lt",
+        "nome": "LT 800 kV CC Xingu - Terminal Rio, C1"
+      }
+    },
+    {
+      "id": "itaipu",
+      "kicker_en": "Itaipu · Paraná River",
+      "kicker": "Itaipu · rio Paraná",
+      "frase_en": "Itaipu sits on the border: ANEEL counts Brazil’s half, 7 GW. The grid operator measures the whole dam, 14 GW.",
+      "frase": "Itaipu fica na fronteira: a ANEEL conta a metade brasileira, 7 GW. O operador mede a barragem inteira, 14 GW.",
+      "camera": {
+        "center": [
+          -54.45,
+          -25.15
+        ],
+        "zoom": 7.6,
+        "pitch": 50,
+        "bearing": 20
+      },
+      "deriva": {
+        "zoom": 0.3,
+        "bearing": 10
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": true,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": null,
+      "realce": {
+        "tipo": "usina",
+        "ceg": "UHE.PH.PR.001161-4.1"
+      },
+      "lugar": {
+        "nome": "Itaipu",
+        "lon": -54.5874,
+        "lat": -25.4083
+      }
+    },
+    {
+      "id": "vento",
+      "kicker_en": "Wind · Northeast",
+      "kicker": "Vento · Nordeste",
+      "frase_en": "Wind: 34.9 GW, and 93% of it in the Northeast. Bahia and Rio Grande do Norte alone hold 22.6 GW.",
+      "frase": "Vento: 34,9 GW, e 93% deles no Nordeste. Só Bahia e Rio Grande do Norte somam 22,6 GW.",
+      "camera": {
+        "center": [
+          -40.2,
+          -8.0
+        ],
+        "zoom": 5.3,
+        "pitch": 45,
+        "bearing": -12
+      },
+      "deriva": {
+        "zoom": 0.25,
+        "bearing": 8
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": [
+        "EOL"
+      ]
+    },
+    {
+      "id": "corte",
+      "kicker_en": "Curtailment",
+      "kicker": "Corte de geração",
+      "frase_en": "The grid can’t take it all: in the last 12 months the operator cut 26% of the possible wind output and 41% of solar.",
+      "frase": "A rede não dá conta: nos últimos 12 meses o operador cortou 26% da geração eólica possível e 41% da solar.",
+      "camera": {
+        "center": [
+          -37.4,
+          -5.9
+        ],
+        "zoom": 7.0,
+        "pitch": 50,
+        "bearing": 15
+      },
+      "deriva": {
+        "zoom": 0.35,
+        "bearing": 10
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": true,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": [
+        "EOL",
+        "UFV"
+      ]
+    },
+    {
+      "id": "sol",
+      "kicker_en": "Solar farms",
+      "kicker": "Usinas solares",
+      "frase_en": "Large solar farms add 23.8 GW. Minas Gerais leads with 8.8 GW.",
+      "frase": "As usinas solares somam 23,8 GW. Minas Gerais lidera, com 8,8 GW.",
+      "camera": {
+        "center": [
+          -45.3,
+          -16.6
+        ],
+        "zoom": 5.15,
+        "pitch": 40,
+        "bearing": -8
+      },
+      "deriva": {
+        "zoom": 0.25,
+        "bearing": -8
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": false,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": [
+        "UFV"
+      ]
+    },
+    {
+      "id": "matriz",
+      "kicker_en": "Twenty years of change",
+      "kicker": "Vinte anos de mudança",
+      "frase_en": "In 2005, 92% of the grid’s power came from water. In 2025, 58% — wind and solar already supply 30%.",
+      "frase": "Em 2005, 92% da energia da rede vinha da água. Em 2025, 58% — vento e sol já entregam 30%.",
+      "camera": {
+        "center": [
+          -52.5,
+          -14.6
+        ],
+        "zoom": 3.6,
+        "pitch": 0,
+        "bearing": 0
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": null,
+      "painel": {
+        "sistema": true,
+        "sub": "SIN",
+        "janela": "tudo"
+      }
+    },
+    {
+      "id": "seca-2021",
+      "kicker_en": "The 2021 drought",
+      "kicker": "A seca de 2021",
+      "frase_en": "2021: reservoirs fell to 24% and in August the marginal cost reached R$2,734/MWh — the highest in the series.",
+      "frase": "2021: os reservatórios caíram a 24% e em agosto o custo marginal chegou a R$ 2.734/MWh, o maior da série.",
+      "camera": {
+        "center": [
+          -52.5,
+          -14.6
+        ],
+        "zoom": 3.6,
+        "pitch": 0,
+        "bearing": 0
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": null,
+      "painel": {
+        "sistema": true,
+        "sub": "SIN",
+        "janela": 10
+      }
+    },
+    {
+      "id": "telhados",
+      "kicker_en": "Rooftops",
+      "kicker": "Telhados",
+      "frase_en": "On rooftops, 4.69 million small systems add 54.4 GW — twice Belo Monte, Tucuruí and Itaipu combined. Brasília leads: 581 MW.",
+      "frase": "Nos telhados, 4,69 milhões de pequenos sistemas somam 54,4 GW — o dobro de Belo Monte, Tucuruí e Itaipu juntas. Brasília lidera: 581 MW.",
+      "camera": {
+        "center": [
+          -49.5,
+          -17.5
+        ],
+        "zoom": 4.6,
+        "pitch": 30,
+        "bearing": 0
+      },
+      "deriva": {
+        "zoom": 0.3,
+        "bearing": 6
+      },
+      "camadas": {
+        "usinas": false,
+        "lt": false,
+        "se": false,
+        "plan": false,
+        "gd": true
+      },
+      "fontes": null,
+      "lugar": {
+        "nome": "Brasília",
+        "lon": -47.8825,
+        "lat": -15.7942
+      }
+    },
+    {
+      "id": "isolados",
+      "kicker_en": "Off the grid · Marajó",
+      "kicker": "Fora da rede · Marajó",
+      "frase_en": "Where no wire arrives: 5,708 homes in Portel, Pará, run on their own solar panel — each one registered as a power plant.",
+      "frase": "Onde o fio não chega: 5.708 casas em Portel, no Pará, vivem de um painel solar próprio — cada uma cadastrada como usina.",
+      "camera": {
+        "center": [
+          -52.2,
+          -2.6
+        ],
+        "zoom": 5.6,
+        "pitch": 45,
+        "bearing": -10
+      },
+      "deriva": {
+        "zoom": 0.3,
+        "bearing": 10
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": false,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": [
+        "UFV",
+        "OLEO"
+      ],
+      "lugar": {
+        "nome": "Portel",
+        "lon": -50.8194,
+        "lat": -1.9364
+      }
+    },
+    {
+      "id": "planejado",
+      "kicker_en": "What comes next",
+      "kicker": "O que vem aí",
+      "frase_en": "Planned: 433 new transmission lines, 33,782 km of them, already drawn by the energy planning agency.",
+      "frase": "Planejadas: 433 novas linhas de transmissão, 33.782 km, já traçadas pela empresa de planejamento.",
+      "camera": {
+        "center": [
+          -46.5,
+          -12.0
+        ],
+        "zoom": 4.4,
+        "pitch": 30,
+        "bearing": 0
+      },
+      "deriva": {
+        "zoom": 0.2,
+        "bearing": -6
+      },
+      "camadas": {
+        "usinas": false,
+        "lt": true,
+        "se": false,
+        "plan": true,
+        "gd": false
+      },
+      "fontes": null
+    },
+    {
+      "id": "fim",
+      "kicker_en": "Electra",
+      "kicker": "Electra",
+      "frase_en": "Now it’s your turn: tap any plant, line or substation, or open the grid operation panel.",
+      "frase": "Agora é com você: toque em qualquer usina, linha ou subestação, ou abra o painel de operação.",
+      "camera": {
+        "center": [
+          -52.5,
+          -14.6
+        ],
+        "zoom": 3.75,
+        "pitch": 0,
+        "bearing": 0
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": true,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": null
+    }
+  ]
+}

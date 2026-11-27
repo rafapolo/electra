@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electra — a energia elétrica do Brasil</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2314181f%22/%3E%3Cpath%20d%3D%22M18%204%208%2018h7l-2%2010%2011-15h-7z%22%20fill%3D%22%23f5b301%22/%3E%3C/svg%3E">
+<meta name="description" content="Mapa do sistema elétrico brasileiro: 22,8 mil usinas em operação, a rede básica de transmissão com o traçado de cada linha, as subestações, as obras planejadas e a geração distribuída de cada município.">
+<meta name="theme-color" content="#14181f">
+<style>
+  @font-face {
+    font-family: "Mono";
+    src: url(data:font/woff2;base64,/*__FONTE__*/) format("woff2-variations");
+    font-weight: 100 800;
+    font-display: swap;
+  }
+  /* Tokens em três blocos (claro, escuro pelo sistema, escuro forçado), como no rios-do-brasil. */
+  :root {
+    color-scheme: light;
+    --fundo:  #e9ecef;
+    --terra:  #f7f7f5;
+    --uf:     #b9c0c7;
+    --ink:    #12161c;
+    --ink-2:  #444e5a;
+    --ink-3:  #737d88;
+    --rule:   #d3d8dd;
+    --vidro:  rgba(250, 250, 249, .93);
+    --sombra: 0 6px 26px rgba(18, 22, 28, .14);
+    --accent: #c98a00;
+    /* fontes de geração: categórica. Água em azuis, vento em verde-água, sol em âmbar,
+       fóssil em terra e cinza, biomassa em verde, nuclear em magenta. */
+    --f-uhe: #1f5fb4; --f-pch: #4b8fdc; --f-cgh: #8dbcef; --f-eol: #13a08b; --f-ufv: #e8a500;
+    --f-gas: #e0642a; --f-oleo: #8a4b2a; --f-carv: #3b3b3b; --f-bio: #4c9a2a; --f-utn: #c41e78; --f-out: #9a9a9a;
+    /* tensão da transmissão: rampa sequencial violeta (magnitude) */
+    --kv-0: #b9aed6; --kv-1: #9583c4; --kv-2: #7259ad; --kv-3: #4f3590; --kv-4: #2e1a63;
+    --plan:  #d1366b;
+    --gd:    #e8a500;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --fundo:  #0b0e12;
+      --terra:  #151a21;
+      --uf:     #2f3843;
+      --ink:    #eef1f4;
+      --ink-2:  #a9b3be;
+      --ink-3:  #7d8894;
+      --rule:   #28303a;
+      --vidro:  rgba(18, 22, 28, .92);
+      --sombra: 0 6px 26px rgba(0, 0, 0, .5);
+      --accent: #f5b301;
+      --f-uhe: #4d8fe6; --f-pch: #79aef0; --f-cgh: #a9cdf6; --f-eol: #2cc9ae; --f-ufv: #ffc21a;
+      --f-gas: #ff7a3d; --f-oleo: #c2794e; --f-carv: #9a9a9a; --f-bio: #6cc240; --f-utn: #ff4fa8; --f-out: #6b6b6b;
+      --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
+      --plan:  #ff5c8f;
+      --gd:    #ffc21a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --fundo:  #0b0e12; --terra: #151a21; --uf: #2f3843;
+    --ink: #eef1f4; --ink-2: #a9b3be; --ink-3: #7d8894; --rule: #28303a;
+    --vidro: rgba(18, 22, 28, .92); --sombra: 0 6px 26px rgba(0, 0, 0, .5); --accent: #f5b301;
+    --f-uhe: #4d8fe6; --f-pch: #79aef0; --f-cgh: #a9cdf6; --f-eol: #2cc9ae; --f-ufv: #ffc21a;
+    --f-gas: #ff7a3d; --f-oleo: #c2794e; --f-carv: #9a9a9a; --f-bio: #6cc240; --f-utn: #ff4fa8; --f-out: #6b6b6b;
+    --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
+    --plan: #ff5c8f; --gd: #ffc21a;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--ink); font: 14px/1.45 var(--sans); }
+  #mapa { position: fixed; inset: 0; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+
+  .painel {
+    position: fixed; background: var(--vidro); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--sombra);
+  }
+  #lado { top: 16px; left: 16px; width: 320px; max-height: calc(100% - 32px); overflow: auto; padding: 16px 16px 12px; }
+  h1 { font-size: 19px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.01em; }
+  h1 .raio { color: var(--accent); }
+  .sub { color: var(--ink-2); margin: 0 0 12px; font-size: 13px; }
+  h2 { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 16px 0 8px; }
+
+  #busca { position: relative; }
+  #busca input {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--terra);
+    color: var(--ink); font: inherit;
+  }
+  #busca input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #sugestoes { list-style: none; margin: 4px 0 0; padding: 4px; position: absolute; left: 0; right: 0; z-index: 5;
+    background: var(--vidro); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--sombra); max-height: 300px; overflow: auto; }
+  #sugestoes:empty { display: none; }
+  #sugestoes li { padding: 5px 8px; border-radius: 6px; cursor: pointer; display: grid; gap: 1px; }
+  #sugestoes li[aria-selected="true"], #sugestoes li:hover { background: var(--rule); }
+  #sugestoes small { color: var(--ink-3); font-size: 11px; }
+
+  .camadas { display: grid; gap: 2px; }
+  .camadas label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .camadas input { accent-color: var(--accent); margin: 0; }
+  .camadas .n { margin-left: auto; color: var(--ink-3); font-size: 12px; }
+
+  #fontes { display: grid; gap: 1px; }
+  #fontes button {
+    display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: 8px; text-align: left;
+    background: none; border: 0; padding: 3px 4px; border-radius: 6px; cursor: pointer;
+  }
+  #fontes button:hover { background: var(--rule); }
+  #fontes button[aria-pressed="false"] { opacity: .35; }
+  #fontes .bola { width: 10px; height: 10px; border-radius: 50%; }
+  #fontes .gw { font-size: 12px; min-width: 62px; text-align: right; }
+  #fontes .q { font-size: 11px; color: var(--ink-3); min-width: 48px; text-align: right; }
+  .barra { height: 6px; border-radius: 3px; display: flex; overflow: hidden; margin: 6px 0 2px; }
+  .nota { font-size: 12px; color: var(--ink-3); margin: 6px 0 0; }
+  #tensoes { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+  #tensoes span { display: inline-flex; align-items: center; gap: 4px; }
+  #tensoes i { display: inline-block; width: 16px; border-radius: 2px; }
+
+  #ficha { top: 16px; right: 16px; width: 360px; max-height: calc(100% - 32px); overflow: auto; padding: 16px; display: none; }
+  #ficha.aberta { display: block; }
+  #ficha .tipo { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 6px; }
+  #ficha h3 { margin: 6px 28px 2px 0; font-size: 18px; line-height: 1.2; }
+  #ficha .onde { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
+  #fechar { position: absolute; top: 10px; right: 10px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink-3); padding: 4px 6px; border-radius: 6px; }
+  #fechar:hover { background: var(--rule); color: var(--ink); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+  dt { color: var(--ink-3); }
+  dd { margin: 0; text-align: right; }
+  .destaque { display: flex; gap: 16px; margin: 4px 0 12px; }
+  .destaque div { display: grid; }
+  .destaque b { white-space: nowrap; font: 600 20px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+  .destaque small { color: var(--ink-3); font-size: 11px; }
+  .serie { margin-top: 12px; }
+  .serie svg { width: 100%; height: auto; display: block; }
+  .serie .eixo { fill: var(--ink-3); font: 10px var(--mono); }
+  .aviso { font-size: 12px; color: var(--ink-2); background: var(--terra); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 4px; margin: 10px 0 0; }
+
+  #dica { position: fixed; pointer-events: none; padding: 5px 8px; font-size: 12px; border-radius: 6px; display: none; z-index: 9; max-width: 280px; }
+  #carregando { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fundo); z-index: 20; color: var(--ink-2); }
+  #rodape { font-size: 11px; color: var(--ink-3); margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
+  #rodape button { background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 11px; }
+  .maplibregl-ctrl-attrib { display: none; }
+
+  @media (max-width: 720px) {
+    #lado { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46%; border-radius: 12px 12px 0 0; padding: 12px 16px; }
+    #lado.recolhido { max-height: 108px; overflow: hidden; }
+    #ficha { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 62%; border-radius: 12px 12px 0 0; z-index: 6; }
+    h1 { font-size: 17px; }
+  }
+</style>
+
+<div id="mapa" role="application" aria-label="Mapa do sistema elétrico brasileiro"></div>
+<div id="carregando">Carregando as usinas e a rede de transmissão…</div>
+
+<aside id="lado" class="painel" aria-label="Camadas e legenda">
+  <h1><span class="raio">⚡</span> A energia elétrica do Brasil</h1>
+  <p class="sub">De onde vem, por onde passa e onde chega. <span id="totais" class="num"></span></p>
+  <div id="busca">
+    <input id="q" type="search" placeholder="Buscar usina, subestação ou município" autocomplete="off"
+      role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-label="Buscar">
+    <ul id="sugestoes" role="listbox"></ul>
+  </div>
+
+  <h2>Camadas</h2>
+  <div class="camadas">
+    <label><input type="checkbox" data-camada="usinas" checked> Usinas em operação <span class="n num" id="nUsinas"></span></label>
+    <label><input type="checkbox" data-camada="lt" checked> Linhas de transmissão (traçados) <span class="n num" id="nLt"></span></label>
+    <label><input type="checkbox" data-camada="se" checked> Subestações <span class="n num" id="nSe"></span></label>
+    <label><input type="checkbox" data-camada="plan"> Obras planejadas (EPE) <span class="n num" id="nPlan"></span></label>
+    <label><input type="checkbox" data-camada="gd"> Geração distribuída por município <span class="n num" id="nGd"></span></label>
+  </div>
+
+  <h2>Fontes · potência fiscalizada</h2>
+  <div class="barra" id="barraFontes" aria-hidden="true"></div>
+  <div id="fontes"></div>
+  <p class="nota">Toque numa fonte para ligá-la ou desligá-la no mapa. O tamanho do círculo é a potência. A potência inclui os sistemas individuais.</p>
+  <p class="nota" id="nInd"></p>
+
+  <h2>Tensão da transmissão</h2>
+  <div id="tensoes"></div>
+  <p class="nota">Traçado da EPE; tensão, dono e extensão do cadastro do ONS quando a linha casa (<span id="nCasa" class="num"></span> dos traçados; o resto é quase todo ramal de usina). ±600 e ±800 kV são corrente contínua.</p>
+
+  <div id="rodape">
+    Dados: ANEEL (SIGA, geração distribuída), ONS (rede básica, geração por usina), EPE (traçados e obras), IBGE (malhas).
+    Retratos da ANEEL: usinas de <span id="dataSiga" class="num"></span>, geração distribuída de <span id="dataGd" class="num"></span>.
+    <div style="margin-top:6px"><button type="button" id="tema">Tema: sistema</button></div>
+  </div>
+</aside>
+
+<aside id="ficha" class="painel" aria-live="polite" aria-label="Ficha">
+  <button id="fechar" type="button" aria-label="Fechar ficha">×</button>
+  <div id="fichaCorpo"></div>
+</aside>
+<div id="dica" class="painel"></div>
+
+<script id="maplibre" type="text/plain">/*__MAPLIBRE__*/</script>
+<script id="maplibreCss" type="text/plain">/*__MAPLIBRECSS__*/</script>
+<script id="dUf" type="text/plain">/*__UF__*/</script>
+<script id="dUsinas" type="text/plain">/*__USINAS__*/</script>
+<script id="dRede" type="text/plain">/*__REDE__*/</script>
+<script id="dGeracao" type="text/plain">/*__GERACAO__*/</script>
+<script id="dGd" type="text/plain">/*__GD__*/</script>
+<script>
+(async function () {
+  'use strict';
+  async function descomprime(id) {
+    const el = document.getElementById(id), b64 = el.textContent.trim();
+    el.textContent = '';
+    const s = atob(b64), bin = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bin[i] = s.charCodeAt(i);
+    const fluxo = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new TextDecoder().decode(await new Response(fluxo).arrayBuffer());
+  }
+  const carrega = async id => JSON.parse(await descomprime(id));
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = (v, d = 0) => v == null || isNaN(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const potencia = kw => kw >= 1e6 ? fmt(kw / 1e6, 2) + ' GW' : kw >= 1e3 ? fmt(kw / 1e3, kw >= 1e5 ? 0 : 1) + ' MW' : fmt(kw, 0) + ' kW';
+  const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const ceg14 = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+
+  if (typeof DecompressionStream === 'undefined') {
+    $('#carregando').textContent = 'Este navegador não descomprime os dados embutidos (falta DecompressionStream). Use um Chrome, Firefox ou Safari recente.';
+    return;
+  }
+
+  /* ---------- tema ---------- */
+  const TEMAS = ['sistema', 'claro', 'escuro'];
+  let tema = 'sistema';
+  try { tema = localStorage.getItem('electra-tema') || 'sistema'; } catch (e) {}
+  function aplicaTema() {
+    const r = document.documentElement;
+    if (tema === 'sistema') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', tema === 'claro' ? 'light' : 'dark');
+    $('#tema').textContent = 'Tema: ' + tema;
+  }
+  aplicaTema();
+  const cor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  /* ---------- dados ---------- */
+  const [js, css] = await Promise.all([descomprime('maplibre'), descomprime('maplibreCss')]);
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const sc = document.createElement('script'); sc.textContent = js; document.head.appendChild(sc); sc.remove();
+  const [UF, U, REDE, GER, GD] = await Promise.all(['dUf', 'dUsinas', 'dRede', 'dGeracao', 'dGd'].map(carrega));
+  const NU = U.ceg.length;
+  const CLASSES = U.classes;            // [[código, rótulo], …]
+  const VAR_CLASSE = c => '--f-' + c.toLowerCase();
+
+  /* ---------- totais e legenda das fontes ---------- */
+  const porClasse = CLASSES.map(() => ({ n: 0, kw: 0 }));
+  let kwTotal = 0;
+  let nInd = 0, nMun = 0;
+  for (let i = 0; i < NU; i++) { if (U.ap[i] === 2) { nInd += U.q[i]; nMun++; } else porClasse[U.c[i]].n++; porClasse[U.c[i]].kw += U.kw[i]; kwTotal += U.kw[i]; }
+  const LT = REDE.lt, SE = REDE.se;
+  const ltEx = LT.filter(l => !l.st), ltPl = LT.filter(l => l.st);
+  const seEx = SE.filter(s => !s.st), sePl = SE.filter(s => s.st);
+  const kmOns = ltEx.reduce((a, l) => a + (l.ons ? l.km : 0), 0);
+  $('#totais').textContent = `${fmt(kwTotal / 1e6, 1)} GW em ${fmt(NU - nMun)} usinas.`;
+  $('#nUsinas').textContent = fmt(NU - nMun);
+  $('#nInd').textContent = `Os ${fmt(nInd)} registros restantes do cadastro da ANEEL são sistemas individuais de até 10 kW (quase todos painéis solares) em casas de comunidades isoladas, cadastrados com o nome do morador: aparecem somados por município e fonte, sem nome, em ${fmt(nMun)} pontos.`;
+  $('#nLt').textContent = fmt(ltEx.length);
+  $('#nCasa').textContent = fmt(ltEx.filter(l => l.ons).length);
+  $('#nSe').textContent = fmt(seEx.length);
+  $('#nPlan').textContent = fmt(ltPl.length + sePl.length);
+  const kwGd = GD.kw.reduce((a, b) => a + b, 0), nGd = GD.n.reduce((a, b) => a + b, 0);
+  $('#nGd').textContent = fmt(kwGd / 1e6, 1) + ' GW';
+  const data = d => d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  $('#dataSiga').textContent = data(U.data);
+  $('#dataGd').textContent = data(GD.data);
+
+  const ligadas = new Set(CLASSES.map((_, i) => i));
+  const ordem = CLASSES.map((_, i) => i).sort((a, b) => porClasse[b].kw - porClasse[a].kw);
+  function montaFontes() {
+    $('#fontes').innerHTML = ordem.map(i => `<button type="button" data-c="${i}" aria-pressed="${ligadas.has(i)}">
+      <span class="bola" style="background:var(${VAR_CLASSE(CLASSES[i][0])})"></span>
+      <span>${esc(CLASSES[i][1])}</span>
+      <span class="q num">${fmt(porClasse[i].n)}</span>
+      <span class="gw num">${fmt(porClasse[i].kw / 1e6, 1)} GW</span></button>`).join('');
+    $('#barraFontes').innerHTML = ordem.map(i => `<span style="flex:${porClasse[i].kw};background:var(${VAR_CLASSE(CLASSES[i][0])})"></span>`).join('');
+  }
+  montaFontes();
+
+  const KV = [[230, 'kv-0', '≤ 230'], [345, 'kv-1', '345'], [440, 'kv-2', '440'], [525, 'kv-3', '500–525'], [9999, 'kv-4', '±600–800']];
+  $('#tensoes').innerHTML = KV.map(([, v, r], i) => `<span><i style="height:${1 + i}px;background:var(--${v})"></i><span class="num">${r}</span></span>`).join('')
+    + `<span><i style="height:2px;background:repeating-linear-gradient(90deg,var(--plan) 0 4px,transparent 4px 7px)"></i>planejada</span>`;
+
+  /* ---------- GeoJSON das camadas (só índice e o que o estilo usa) ---------- */
+  const ordU = [...Array(NU).keys()].sort((a, b) => U.kw[b] - U.kw[a]);   // grandes por baixo
+  const fcUsinas = { type: 'FeatureCollection', features: ordU.map(i => ({
+    type: 'Feature', id: i, properties: { i, c: U.c[i], mw: U.kw[i] / 1000, ap: U.ap[i] },
+    geometry: { type: 'Point', coordinates: [U.lon[i], U.lat[i]] } })) };
+  const fcLt = { type: 'FeatureCollection', features: LT.map((l, i) => ({
+    type: 'Feature', id: i, properties: { i, kv: l.kv, st: l.st },
+    geometry: l.g.length === 1 ? { type: 'LineString', coordinates: l.g[0] } : { type: 'MultiLineString', coordinates: l.g } }))
+    .sort((a, b) => a.properties.kv - b.properties.kv) };
+  const fcSe = { type: 'FeatureCollection', features: SE.map((s, i) => ({
+    type: 'Feature', id: i, properties: { i, kv: s.kv[0] || 0, st: s.st, mva: s.mva },
+    geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) };
+  const ordG = [...GD.m.keys()].sort((a, b) => GD.kw[b] - GD.kw[a]);
+  const fcGd = { type: 'FeatureCollection', features: ordG.map(i => ({
+    type: 'Feature', id: i, properties: { i, mw: GD.kw[i] / 1000 },
+    geometry: { type: 'Point', coordinates: [GD.lon[i], GD.lat[i]] } })) };
+
+  /* ---------- mapa ---------- */
+  const corKv = () => ['step', ['get', 'kv'], cor('--kv-0'), 300, cor('--kv-1'), 400, cor('--kv-2'), 480, cor('--kv-3'), 590, cor('--kv-4')];
+  const corClasse = () => ['match', ['get', 'c'], ...CLASSES.flatMap(([c], i) => [i, cor(VAR_CLASSE(c))]), '#888'];
+  const map = new maplibregl.Map({
+    container: 'mapa', attributionControl: false, dragRotate: false, pitchWithRotate: false, maxPitch: 0,
+    bounds: [[-74.5, -34.5], [-28.5, 5.8]], fitBoundsOptions: { padding: { top: 30, bottom: 30, left: innerWidth > 720 ? 340 : 20, right: 20 } },
+    maxBounds: [[-95, -48], [-10, 18]], minZoom: 2.5, maxZoom: 15,
+    style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': cor('--fundo') } }] },
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+
+  // raio ∝ √potência, com teto de 60 px: de perto, Belo Monte cobriria a tela
+  const raioMW = (k) => ['interpolate', ['exponential', 2], ['zoom'],
+    3, ['min', 60, ['max', 1.2, ['*', k * 0.55, ['sqrt', ['get', 'mw']]]]],
+    6, ['min', 60, ['max', 2, ['*', k * 1.1, ['sqrt', ['get', 'mw']]]]],
+    10, ['min', 60, ['max', 4, ['*', k * 3.5, ['sqrt', ['get', 'mw']]]]]];
+
+  function pinta() {
+    map.setPaintProperty('fundo', 'background-color', cor('--fundo'));
+    map.setPaintProperty('uf-fill', 'fill-color', cor('--terra'));
+    map.setPaintProperty('uf-line', 'line-color', cor('--uf'));
+    map.setPaintProperty('lt', 'line-color', corKv());
+    map.setPaintProperty('plan-lt', 'line-color', cor('--plan'));
+    map.setPaintProperty('plan-se', 'circle-stroke-color', cor('--plan'));
+    map.setPaintProperty('se', 'circle-color', cor('--terra'));
+    map.setPaintProperty('se', 'circle-stroke-color', corKv());
+    map.setPaintProperty('usinas', 'circle-color', corClasse());
+    map.setPaintProperty('usinas', 'circle-stroke-color', cor('--terra'));
+    map.setPaintProperty('gd', 'circle-color', cor('--gd'));
+    map.setPaintProperty('gd', 'circle-stroke-color', cor('--gd'));
+    map.setPaintProperty('sel', 'circle-stroke-color', cor('--ink'));
+    map.setPaintProperty('sel-lt', 'line-color', cor('--ink'));
+  }
+
+  map.on('load', () => {
+    map.addSource('uf', { type: 'geojson', data: UF });
+    map.addSource('lt', { type: 'geojson', data: fcLt, tolerance: 0.5 });
+    map.addSource('se', { type: 'geojson', data: fcSe });
+    map.addSource('usinas', { type: 'geojson', data: fcUsinas });
+    map.addSource('gd', { type: 'geojson', data: fcGd });
+    map.addSource('sel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'uf-fill', type: 'fill', source: 'uf', paint: { 'fill-color': cor('--terra') } });
+    map.addLayer({ id: 'uf-line', type: 'line', source: 'uf', paint: { 'line-color': cor('--uf'), 'line-width': 0.8 } });
+    map.addLayer({ id: 'gd', type: 'circle', source: 'gd', layout: { visibility: 'none' }, paint: {
+      'circle-radius': raioMW(0.9), 'circle-color': cor('--gd'), 'circle-opacity': 0.28,
+      'circle-stroke-width': 0.6, 'circle-stroke-color': cor('--gd'), 'circle-stroke-opacity': 0.7 } });
+    map.addLayer({ id: 'lt', type: 'line', source: 'lt', filter: ['==', ['get', 'st'], 0],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': corKv(), 'line-opacity': 0.9,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 3, ['step', ['get', 'kv'], 0.4, 300, 0.6, 480, 0.9, 590, 1.3],
+          8, ['step', ['get', 'kv'], 1.2, 300, 1.8, 480, 2.6, 590, 3.4]] } });
+    map.addLayer({ id: 'plan-lt', type: 'line', source: 'lt', filter: ['==', ['get', 'st'], 1], layout: { visibility: 'none' },
+      paint: { 'line-color': cor('--plan'), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 8, 2.4], 'line-dasharray': [2, 1.5] } });
+    map.addLayer({ id: 'sel-lt', type: 'line', source: 'sel', filter: ['!=', ['geometry-type'], 'Point'],
+      paint: { 'line-color': cor('--ink'), 'line-width': 4, 'line-opacity': 0.55 } });
+    map.addLayer({ id: 'se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 0], minzoom: 4, paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.4, 9, 5], 'circle-color': cor('--terra'),
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 9, 1.8], 'circle-stroke-color': corKv() } });
+    map.addLayer({ id: 'plan-se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 1], layout: { visibility: 'none' }, paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.8, 9, 5], 'circle-color': 'rgba(0,0,0,0)',
+      'circle-stroke-width': 1.4, 'circle-stroke-color': cor('--plan') } });
+    map.addLayer({ id: 'usinas', type: 'circle', source: 'usinas', paint: {
+      'circle-radius': raioMW(0.42), 'circle-color': corClasse(), 'circle-opacity': 0.85,
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 3, 0, 6, 0.5, 10, 1], 'circle-stroke-color': cor('--terra') } });
+    map.addLayer({ id: 'sel', type: 'circle', source: 'sel', filter: ['==', ['geometry-type'], 'Point'], paint: {
+      'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': cor('--ink') } });
+    $('#carregando').remove();
+    leHash();
+  });
+
+  /* ---------- camadas e filtros ---------- */
+  const CAMADAS = { usinas: ['usinas'], lt: ['lt'], se: ['se'], plan: ['plan-lt', 'plan-se'], gd: ['gd'] };
+  document.querySelectorAll('[data-camada]').forEach(cb => cb.addEventListener('change', () => {
+    for (const l of CAMADAS[cb.dataset.camada]) map.setLayoutProperty(l, 'visibility', cb.checked ? 'visible' : 'none');
+  }));
+  $('#fontes').addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    const c = +b.dataset.c;
+    if (e.altKey || e.metaKey) { ligadas.clear(); ligadas.add(c); }      // alt/cmd: só esta
+    else if (ligadas.has(c)) ligadas.delete(c); else ligadas.add(c);
+    if (!ligadas.size) CLASSES.forEach((_, i) => ligadas.add(i));
+    map.setFilter('usinas', ['in', ['get', 'c'], ['literal', [...ligadas]]]);
+    montaFontes();
+  });
+  $('#tema').addEventListener('click', () => {
+    tema = TEMAS[(TEMAS.indexOf(tema) + 1) % 3];
+    try { localStorage.setItem('electra-tema', tema); } catch (e) {}
+    aplicaTema(); pinta(); if (atual) abre(atual.tipo, atual.i, false);
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (map.isStyleLoaded()) pinta(); });
+
+  /* ---------- série mensal (SVG) ---------- */
+  function serieSvg(s, mwInst) {
+    const [ini, v] = s, n = v.length;
+    const W = 328, H = 132, pe = 44, pd = 6, pt = 8, pb = 18;
+    const max = Math.max(mwInst || 0, ...v.filter(x => x != null)) * 1.05 || 1;
+    const x = i => pe + (W - pe - pd) * i / Math.max(1, n - 1), y = val => pt + (H - pt - pb) * (1 - val / max);
+    const ano0 = +ini.slice(0, 4), mes0 = +ini.slice(5, 7) - 1;
+    let d = '', on = false;
+    v.forEach((val, i) => { if (val == null) { on = false; return; } d += (on ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(val).toFixed(1); on = true; });
+    const anos = [], passo = n > 180 ? 5 : n > 60 ? 2 : 1;
+    for (let a = ano0 + (mes0 ? 1 : 0); ; a++) {
+      const i = (a - ano0) * 12 - mes0; if (i >= n) break;
+      if (a % passo === 0) anos.push([i, a]);
+    }
+    const marcas = [0, max / 2, max].map(val => `<text class="eixo" x="${pe - 4}" y="${y(val) + 3}" text-anchor="end">${fmt(val, 0)}</text>
+      <line x1="${pe}" x2="${W - pd}" y1="${y(val)}" y2="${y(val)}" stroke="var(--rule)"/>`).join('');
+    const inst = mwInst ? `<line x1="${pe}" x2="${W - pd}" y1="${y(mwInst)}" y2="${y(mwInst)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>
+      <text class="eixo" x="${W - pd}" y="${y(mwInst) - 3}" text-anchor="end">potência ${fmt(mwInst, 0)} MW</text>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Geração média mensal, em MWmed">${marcas}${inst}
+      ${anos.map(([i, a]) => `<text class="eixo" x="${x(i)}" y="${H - 4}" text-anchor="middle">${a}</text>`).join('')}
+      <path d="${d}" fill="none" stroke="var(--cor-ficha)" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  }
+
+  /* ---------- fichas ---------- */
+  let atual = null;
+  const fonteSel = { type: 'FeatureCollection', features: [] };
+  function marca(geom) { fonteSel.features = geom ? [{ type: 'Feature', geometry: geom, properties: {} }] : []; map.getSource('sel')?.setData(fonteSel); }
+
+  function fichaUsina(i) {
+    if (U.ap[i] === 2) return fichaIndividual(i);
+    const c = CLASSES[U.c[i]], mw = U.kw[i] / 1000, s = GER[ceg14(U.ceg[i])];
+    let serie = '';
+    if (s) {
+      const v = s[1], ult = v.slice(-12).filter(x => x != null);
+      const med = ult.length ? ult.reduce((a, b) => a + b, 0) / ult.length : null;
+      const pico = Math.max(...v.filter(x => x != null));
+      // série acima da potência: o ONS mede o conjunto (Itaipu inteira, 14 GW, contra os 7 GW brasileiros da ANEEL)
+      const maior = mw && pico > mw * 1.1;
+      const fc = med != null && mw && !maior ? med / mw : null;
+      const fimM = new Date(+s[0].slice(0, 4), +s[0].slice(5, 7) - 1 + v.length - 1, 1);
+      serie = `<div class="serie"><h2 style="margin-top:4px">Geração verificada pelo ONS · MWmed por mês</h2>
+        <div class="destaque"><div><b>${fmt(med, 0)}</b><small>MWmed, últimos 12 meses</small></div>
+        <div><b>${fc == null ? '—' : fmt(fc * 100, 0) + '%'}</b><small>fator de capacidade</small></div></div>
+        ${serieSvg(s, mw)}
+        <p class="nota">${s[0].slice(0, 4)} a ${fimM.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}. Média das horas de cada mês; mês com menos de 20 dias medidos fica em branco.</p>
+        ${maior ? `<p class="aviso">A geração do ONS chega a ${fmt(pico, 0)} MWmed, acima dos ${fmt(mw, 0)} MW fiscalizados pela ANEEL: o operador mede a usina inteira (em Itaipu, as duas metades, brasileira e paraguaia), e a ANEEL só a parte desta outorga. Por isso não há fator de capacidade.</p>` : ''}</div>`;
+    } else {
+      serie = `<p class="nota" style="margin-top:12px">Sem série horária no ONS: só as usinas despachadas individualmente pelo operador (${fmt(Object.keys(GER).length)} CEG) têm geração publicada por usina. Parques eólicos e solares costumam vir somados em "conjuntos".</p>`;
+    }
+    return `<div class="tipo" style="color:var(${VAR_CLASSE(c[0])})"><span class="bola" style="width:10px;height:10px;border-radius:50%;background:currentColor"></span>${esc(c[1])}${U.comb[i] && c[0] !== 'UFV' && c[0] !== 'EOL' ? ' · ' + esc(U.comb[i]) : ''}</div>
+      <h3>${esc(U.nome[i])}</h3>
+      <p class="onde">${esc(U.mun[i] || U.uf[i])}</p>
+      <div class="destaque"><div><b>${potencia(U.kw[i])}</b><small>potência fiscalizada</small></div>
+        <div><b>${U.ini[i] ? U.ini[i].slice(0, 4) : '—'}</b><small>entrada em operação</small></div></div>
+      <dl>
+        ${U.bacia[i] ? `<dt>Sub-bacia</dt><dd>${esc(U.bacia[i])}</dd>` : ''}
+        <dt>Proprietário</dt><dd>${esc(U.dono[i] || '—')}</dd>
+        <dt>CEG</dt><dd class="num">${esc(U.ceg[i])}</dd>
+        <dt>Localização</dt><dd>${U.ap[i] ? 'aproximada: sede do município (o SIGA não traz coordenada válida)' : 'coordenada do SIGA'}</dd>
+      </dl>${serie}`;
+  }
+  function fichaIndividual(i) {
+    const c = CLASSES[U.c[i]];
+    return `<div class="tipo" style="color:var(${VAR_CLASSE(c[0])})"><span class="bola" style="width:10px;height:10px;border-radius:50%;background:currentColor"></span>Sistemas individuais · ${esc(c[1])}</div>
+      <h3>${esc(U.nome[i])}</h3><p class="onde">${esc(U.mun[i])}</p>
+      <div class="destaque"><div><b>${fmt(U.q[i])}</b><small>sistemas</small></div><div><b>${potencia(U.kw[i])}</b><small>somados</small></div>
+        <div><b>${fmt(U.kw[i] / U.q[i], 1)} kW</b><small>por sistema</small></div></div>
+      <dl><dt>Distribuidora</dt><dd>${esc(U.dono[i])}</dd><dt>Localização</dt><dd>sede do município (soma)</dd></dl>
+      <p class="nota">${c[0] === 'UFV' ? 'Painéis solares que a distribuidora instala, um por casa, onde a rede não chega (várzea, ilhas, aldeias).' : 'Geradores de até 10 kW registrados pela distribuidora.'} A ANEEL cadastra cada um como usina, com o nome do morador e a coordenada da casa; aqui eles vão somados, sem nome.</p>`;
+  }
+  function fichaLt(i) {
+    const l = LT[i], dc = l.kv >= 590;
+    return `<div class="tipo" style="color:var(${l.st ? '--plan' : '--kv-3'})">Linha de transmissão${l.st ? ' planejada' : ''}${dc ? ' · corrente contínua' : ''}</div>
+      <h3>${esc(l.n)}</h3>
+      <div class="destaque"><div><b>${dc ? '±' : ''}${fmt(l.kv)} kV</b><small>tensão</small></div>
+        <div><b>${fmt(l.km, 0)} km</b><small>extensão${l.ons ? ' (ONS)' : l.st ? ' (pela geometria)' : ' (EPE)'}</small></div>
+        <div><b>${l.a || '—'}</b><small>${l.st ? 'ano previsto' : 'entrada em operação'}</small></div></div>
+      <dl>${l.d ? `<dt>${l.ons ? 'Proprietário' : 'Concessionária'}</dt><dd>${esc(l.d)}</dd>` : ''}
+        ${l.rb ? `<dt>Rede</dt><dd>${l.rb === 'BASICA' ? 'básica' : 'complementar'}</dd>` : ''}
+        ${l.cap ? `<dt>Capacidade operativa</dt><dd class="num">${fmt(l.cap)} A</dd>` : ''}
+        <dt>Origem</dt><dd>${l.st ? 'EPE, Plano de expansão' : l.ons ? 'traçado EPE, atributos ONS' : 'EPE (sem par no cadastro do ONS)'}</dd></dl>`;
+  }
+  function fichaSe(i) {
+    const s = SE[i];
+    return `<div class="tipo" style="color:var(${s.st ? '--plan' : '--kv-3'})">Subestação${s.st ? ' planejada' : ''}</div>
+      <h3>${esc(s.n)}</h3><p class="onde">${esc(s.uf)}${s.sub ? ' · subsistema ' + esc(s.sub) : ''}</p>
+      <div class="destaque"><div><b>${s.kv.length ? s.kv.join('/') : '—'}</b><small>kV</small></div>
+        ${s.st ? `<div><b>${esc(s.a || '—')}</b><small>ano previsto</small></div>` :
+        `<div><b>${fmt(s.mva)}</b><small>MVA em ${fmt(s.tr)} transformador${s.tr === 1 ? '' : 'es'}</small></div>`}</div>
+      <dl>${s.d ? `<dt>Agente principal</dt><dd>${esc(s.d)}</dd>` : ''}
+      <dt>Origem</dt><dd>${s.st ? 'EPE, Plano de expansão' : 'ONS, cadastro da rede básica'}</dd></dl>
+      ${!s.st && !s.tr ? '<p class="nota">Sem transformador da rede básica casado a esta subestação (pátio de manobra, ou nome que não bate com o cadastro de transformação).</p>' : ''}`;
+  }
+  function fichaGd(i) {
+    const res = GD.n[i] ? GD.res[i] / GD.n[i] : 0;
+    return `<div class="tipo" style="color:var(--gd)">Geração distribuída</div>
+      <h3>${esc(GD.nome[i])}</h3><p class="onde">${esc(GD.uf[i])}</p>
+      <div class="destaque"><div><b>${potencia(GD.kw[i])}</b><small>instalados</small></div>
+        <div><b>${fmt(GD.n[i])}</b><small>instalações</small></div></div>
+      <dl><dt>Solar</dt><dd class="num">${fmt(100 * (GD.solar[i] || 0) / (GD.kw[i] || 1), 0)}% da potência</dd>
+        <dt>Residenciais</dt><dd class="num">${fmt(res * 100, 0)}% das instalações</dd>
+        <dt>Unidades que recebem crédito</dt><dd class="num">${fmt(GD.uc[i])}</dd>
+        <dt>Distribuidora</dt><dd>${esc(GD.ag[i])}</dd></dl>
+      <p class="nota">Painéis em telhado, terreno e pequenas usinas ligadas à rede da distribuidora (micro e minigeração). Somados por município: o mapa não mostra instalação por endereço.</p>`;
+  }
+  const FICHAS = { usina: fichaUsina, lt: fichaLt, se: fichaSe, gd: fichaGd };
+  function geomDe(tipo, i) {
+    if (tipo === 'usina') return { type: 'Point', coordinates: [U.lon[i], U.lat[i]] };
+    if (tipo === 'gd') return { type: 'Point', coordinates: [GD.lon[i], GD.lat[i]] };
+    if (tipo === 'se') return { type: 'Point', coordinates: [SE[i].lon, SE[i].lat] };
+    const g = LT[i].g; return g.length === 1 ? { type: 'LineString', coordinates: g[0] } : { type: 'MultiLineString', coordinates: g };
+  }
+  function abre(tipo, i, voa) {
+    atual = { tipo, i };
+    const f = $('#ficha');
+    f.style.setProperty('--cor-ficha', tipo === 'usina' ? `var(${VAR_CLASSE(CLASSES[U.c[i]][0])})` : 'var(--accent)');
+    $('#fichaCorpo').innerHTML = FICHAS[tipo](i);
+    f.classList.add('aberta');
+    const g = geomDe(tipo, i);
+    marca(g);
+    if (voa) {
+      if (g.type === 'Point') map.flyTo({ center: g.coordinates, zoom: Math.max(map.getZoom(), 8), duration: 900 });
+      else {
+        const pts = (g.type === 'LineString' ? [g.coordinates] : g.coordinates).flat();
+        const b = pts.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));
+        map.fitBounds(b, { padding: 80, maxZoom: 10, duration: 900 });
+      }
+    }
+    try { history.replaceState(null, '', '#' + tipo + '/' + (tipo === 'usina' ? (U.ceg[i] ? encodeURIComponent(U.ceg[i]) : '~' + i) : i)); } catch (e) {}
+  }
+  function fecha() { atual = null; $('#ficha').classList.remove('aberta'); marca(null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  $('#fechar').addEventListener('click', fecha);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.activeElement !== $('#q')) fecha(); });
+  function leHash() {
+    const m = location.hash.match(/^#(usina|lt|se|gd)\/(.+)$/); if (!m) return;
+    const v = decodeURIComponent(m[2]);
+    let i = m[1] !== 'usina' ? +v : v[0] === '~' ? +v.slice(1) : U.ceg.indexOf(v);
+    if (i >= 0 && !isNaN(i)) abre(m[1], i, true);
+  }
+
+  /* ---------- clique e dica ---------- */
+  const CLICAVEIS = ['usinas', 'se', 'plan-se', 'gd', 'lt', 'plan-lt'];
+  const TIPO = { usinas: 'usina', se: 'se', 'plan-se': 'se', gd: 'gd', lt: 'lt', 'plan-lt': 'lt' };
+  function acha(pt) {
+    const caixa = [[pt.x - 5, pt.y - 5], [pt.x + 5, pt.y + 5]];
+    const fs = map.queryRenderedFeatures(caixa, { layers: CLICAVEIS.filter(l => map.getLayer(l)) });
+    if (!fs.length) return null;
+    // ponto vence linha; entre pontos, o de cima (último desenhado)
+    const p = fs.find(f => f.layer.id === 'usinas') || fs.find(f => f.layer.id === 'se' || f.layer.id === 'plan-se') || fs.find(f => f.layer.id === 'gd') || fs[0];
+    return { tipo: TIPO[p.layer.id], i: p.properties.i };
+  }
+  function rotulo(h) {
+    const { tipo, i } = h;
+    if (tipo === 'usina') return `<b>${esc(U.nome[i])}</b><br><span class="num">${U.ap[i] === 2 ? fmt(U.q[i]) + ' sistemas · ' : ''}${potencia(U.kw[i])}</span> · ${esc(CLASSES[U.c[i]][1])}`;
+    if (tipo === 'lt') return `<b>${esc(LT[i].n)}</b><br><span class="num">${fmt(LT[i].kv)} kV · ${fmt(LT[i].km, 0)} km</span>`;
+    if (tipo === 'se') return `<b>${esc(SE[i].n)}</b><br><span class="num">${SE[i].kv.join('/')} kV</span>`;
+    return `<b>${esc(GD.nome[i])} (${esc(GD.uf[i])})</b><br><span class="num">${potencia(GD.kw[i])} · ${fmt(GD.n[i])} instalações</span>`;
+  }
+  const dica = $('#dica');
+  map.on('mousemove', e => {
+    const h = acha(e.point);
+    map.getCanvas().style.cursor = h ? 'pointer' : '';
+    if (!h) { dica.style.display = 'none'; return; }
+    dica.innerHTML = rotulo(h); dica.style.display = 'block';
+    const x = Math.min(e.originalEvent.clientX + 14, innerWidth - dica.offsetWidth - 8);
+    dica.style.left = x + 'px'; dica.style.top = (e.originalEvent.clientY + 14) + 'px';
+  });
+  map.on('mouseout', () => { dica.style.display = 'none'; });
+  map.on('click', e => { const h = acha(e.point); if (h) abre(h.tipo, h.i, false); else fecha(); });
+
+  /* ---------- busca ---------- */
+  const indice = [];
+  for (let i = 0; i < NU; i++) indice.push({ t: 'usina', i, k: norm(U.nome[i]), peso: U.kw[i], rot: U.nome[i], sub: potencia(U.kw[i]) + ' · ' + U.uf[i] });
+  SE.forEach((s, i) => indice.push({ t: 'se', i, k: norm(s.n), peso: (s.mva || 0) * 100, rot: s.n, sub: 'subestação' + (s.st ? ' planejada' : '') + (s.uf ? ' · ' + s.uf : '') }));
+  GD.m.forEach((_, i) => indice.push({ t: 'gd', i, k: norm(GD.nome[i]), peso: GD.kw[i], rot: GD.nome[i] + ' (' + GD.uf[i] + ')', sub: 'município · GD ' + potencia(GD.kw[i]) }));
+  const q = $('#q'), ul = $('#sugestoes');
+  let achados = [], sel = -1;
+  function sugere() {
+    const t = norm(q.value);
+    if (t.length < 2) { achados = []; } else {
+      const comeca = [], contem = [];
+      for (const e of indice) { const p = e.k.indexOf(t); if (p === 0 || e.k.includes(' ' + t)) comeca.push(e); else if (p > 0) contem.push(e); }
+      achados = [...comeca.sort((a, b) => b.peso - a.peso), ...contem.sort((a, b) => b.peso - a.peso)].slice(0, 12);
+    }
+    sel = -1;
+    ul.innerHTML = achados.map((e, j) => `<li role="option" id="op${j}" data-j="${j}"><span>${esc(e.rot)}</span><small class="num">${esc(e.sub)}</small></li>`).join('');
+    q.setAttribute('aria-expanded', achados.length > 0);
+  }
+  function escolhe(j) { const e = achados[j]; if (!e) return; abre(e.t, e.i, true); ul.innerHTML = ''; q.blur(); }
+  q.addEventListener('input', sugere);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!achados.length) return;
+      sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + achados.length) % achados.length;
+      ul.querySelectorAll('li').forEach((li, j) => li.setAttribute('aria-selected', j === sel));
+      q.setAttribute('aria-activedescendant', 'op' + sel);
+    } else if (e.key === 'Enter') { escolhe(sel < 0 ? 0 : sel); }
+    else if (e.key === 'Escape') { ul.innerHTML = ''; q.value = ''; }
+  });
+  ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); escolhe(+li.dataset.j); } });
+  q.addEventListener('blur', () => setTimeout(() => { ul.innerHTML = ''; }, 150));
+
+  /* celular: o painel recolhe quando a ficha abre */
+  if (innerWidth <= 720) {
+    $('#lado').classList.add('recolhido');
+    $('#lado h1').addEventListener('click', () => $('#lado').classList.toggle('recolhido'));
+  }
+})();
+</script>

@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Injeta os dados (gzip + base64), a MapLibre e a fonte no template e escreve ../index.html."""
+import base64
+import gzip
+from pathlib import Path
+
+S = Path(__file__).parent
+
+
+def embutir(nome):
+    cru = (S / nome).read_bytes()
+    gz = gzip.compress(cru, 9)
+    b64 = base64.b64encode(gz).decode()
+    print(f"  {nome}: {len(cru) / 1e3:,.0f} kB -> gz {len(gz) / 1e3:,.0f} -> base64 {len(b64) / 1e3:,.0f}")
+    return b64
+
+
+tpl = (S / "template.html").read_text()
+trocas = {
+    "/*__FONTE__*/": (S / "fonte_mono.txt").read_text().strip(),
+    "/*__MAPLIBRE__*/": embutir("vendor/maplibre-gl-4.7.1.js"),
+    "/*__MAPLIBRECSS__*/": embutir("vendor/maplibre-gl-4.7.1.css"),
+    "/*__UF__*/": embutir("uf.json"),
+    "/*__USINAS__*/": embutir("usinas.json"),
+    "/*__REDE__*/": embutir("rede.json"),
+    "/*__GERACAO__*/": embutir("geracao.json"),
+    "/*__GD__*/": embutir("gd.json"),
+}
+pagina = tpl
+for k, v in trocas.items():
+    assert k in pagina, f"marcador {k} sumiu do template"
+    pagina = pagina.replace(k, v)
+saida = S.parent / "index.html"
+saida.write_text(pagina)
+print(f"index.html: {saida.stat().st_size / 1e6:.1f} MB")

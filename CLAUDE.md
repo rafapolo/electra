@@ -15,7 +15,7 @@ from another domain: the style has no `glyphs`, `sprite` or tiles.
 `-readonly`, with `LOAD spatial` and `geometry_always_xy = true` already set) and write
 intermediate JSON (gitignored). `monta_pagina.py` replaces the `/*__X__*/` markers in
 `pipeline/template.html`, writes `../index.html` and rebuilds `../dados/` (deletes it and writes it
-again, with the list of files in `<script id="dados">`). **Edit the template, never `index.html`.**
+again, with the list of files in `<script id="dados">` and a generated `dados/README.md`). **Edit the template, never `index.html`.**
 Each script prints its check counts; compare them with `tasks/done/platform-v1.md` (section "v1"),
 which has the measured numbers.
 
@@ -91,6 +91,12 @@ tour opened from a link plays muted until the first gesture ("♪ Tap to turn th
   capacity factor when the series exceeds the ANEEL capacity by 10%.
 - **Lines**: ONS abbreviates substation names ("S.JOAO PIAUI II"); matching with the EPE route
   tries the name and then the endpoints (≤ 10 km from the from/to substations, same voltage).
+- **Start view**: `maxBounds` must leave room in latitude: with −48..18 a tall phone screen could
+  not zoom out enough and cut off Acre (fixed 2026-11-28, now −60..30). The start box is the
+  mainland (`BRASIL`), not the ocean to the east.
+- **Circle size**: below zoom 3.8 (all of Brazil on a desktop) the radius halves per zoom level
+  with the map (`PASSOS`), so a phone shows the desktop picture scaled down instead of Belo Monte
+  and Tucuruí covering Pará.
 - **SIN series** (`baixa_sin.py`): `trim(id_subsistema)`; the 'SIN' row of the balance is already
   the total; wind/solar curtailment is half-hourly (MWh = sum ÷ 2). The script prints the 2025
   check against the gotcha.
@@ -100,8 +106,29 @@ tour opened from a link plays muted until the first gesture ("♪ Tap to turn th
 
 ## Verification
 
-No automated tests yet. Visual check through the `terminal-browser` skill
-(`python3 -m http.server <port> --bind 127.0.0.1` at the root or in `dist/`, then
-`terminal-browser open 127.0.0.1:<port> --split right`; ports 8765 and 8931 already have other
-servers). A card opens by address: `#usina/<CodCEG>`, `#usina/~<index>` (aggregate), `#lt/<i>`,
-`#se/<i>`, `#gd/<i>`; `?sistema=1` opens the operation panel.
+`bun run test` (or `python3 -m pytest tests -q`) runs the suite; the deploy workflow runs it before
+building, so a failing test keeps the page off the air (`.github/workflows/testes.yml` covers pull
+requests and pushes that only touch `pipeline/*.py`). The tests read only the versioned product
+(`index.html`, `dados/`, `design/tour.json`, `pipeline/*.js`), never the gitignored pipeline JSON:
+
+- `tests/test_dados.py`: manifest complete, every hash in a file name matches its content, no
+  orphan in `dados/`, preloads point to the manifest, no leftover `/*__X__*/` marker, plant columns
+  aligned, total capacity plausible, home-system aggregates (`ap=2`) with a generic name and an
+  owner that is a company (the rule lives in `pipeline/privacidade.py`, shared with
+  `baixa_usinas.py`).
+- `tests/test_textos.py`: every PT key has EN, every `t('…')`/`data-t*` key exists, the tour has
+  both languages, unique ids, a sound entry per scene, valid `painel.foco`, no R$ in English and
+  fits 2 minutes (same formula as `durDe`).
+- `tests/test_navegador.py`: Playwright’s bundled chromium (never the installed Chrome; skipped
+  when it is missing, `python3 -m playwright install chromium-headless-shell`): loads with no JS
+  error on desktop and two phone sizes, Brazil fits the phone centred and fills ≥ 85% of the width,
+  and the largest circle’s radius stays ≤ 4% of the screen width.
+
+Re-run `monta_pagina.py` after changing the template, `i18n.js`, `tour.js`, `som.js` or
+`tour.json`: the tests check `index.html`, not the sources.
+
+Visual check through the `terminal-browser` skill (`python3 -m http.server <port> --bind
+127.0.0.1` at the root or in `dist/`, then `terminal-browser open 127.0.0.1:<port> --split right`;
+ports 8765 and 8931 already have other servers). A card opens by address: `#usina/<CodCEG>`,
+`#usina/~<index>` (aggregate), `#lt/<i>`, `#se/<i>`, `#gd/<i>`; `?sistema=1` opens the operation
+panel.

@@ -46,12 +46,15 @@ python3 monta_pagina.py                              # writes ../index.html and 
 cd .. && bun install && bun run build                # dist/: minified HTML, CSS and JS, data, sw.js, icons, og.jpg
 ```
 
-The page is 35 kB over the network. Data lives in `dados/<name>.<hash8>.json.gz`, cached
+The HTML is 36 kB over the network (115 kB uncompressed). Data lives in `dados/<name>.<hash8>.json.gz`, cached
 long-term because the content hash is in the name; the first frame needs about 0.72 MB and the rest
-loads on demand. It runs only over HTTP (GitHub Pages, or `python3 -m http.server` at the repo root),
+loads on demand ([`dados/README.md`](dados/README.md) lists the files). It runs only over HTTP (GitHub Pages, or `python3 -m http.server` at the repo root),
 not from `file://`.
 
-**Deploy:** `.github/workflows/deploy.yml` runs `bun run build` on every push to `main` and
+**Tests:** `bun run test` checks the data files and their hashes, both languages, the tour’s
+length and the privacy rule, and opens the page in a headless browser on desktop and phone sizes.
+
+**Deploy:** `.github/workflows/deploy.yml` runs the tests and `bun run build` on every push to `main` and
 publishes `dist/` to GitHub Pages. The service worker caches the page under the commit name, so each
 deploy is downloaded once, and keeps the data files in a separate cache that survives deploys.
 All interface text lives in `pipeline/i18n.js` (PT and EN).

@@ -37,7 +37,7 @@ let html = await minify(semFonte, {
 if (fonte) html = html.replace("__FONTE__", fonte[1]);
 const dados = JSON.parse(src.match(/<script id="dados" type="application\/json">([^<]+)<\/script>/)[1]);
 for (const p of Object.values(dados)) if (!existsSync(join(ROOT, p))) throw new Error(`${p} não existe: rode o monta_pagina.py`);
-cpSync(join(ROOT, "dados"), join(DIST, "dados"), { recursive: true });
+cpSync(join(ROOT, "dados"), join(DIST, "dados"), { recursive: true, filter: f => !f.endsWith(".md") });
 // o service worker só existe no ar; a página registra ./sw.js quando não é file://
 html = html.replace("'electra-dev'", `'electra-${sha}'`);
 writeFileSync(join(DIST, "index.html"), html);

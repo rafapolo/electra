@@ -30,6 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+/*__PRELOAD__*/
 <style>
   @font-face {
     font-family: "Mono";
@@ -454,14 +455,7 @@
 </div>
 
 <script id="roteiro" type="application/json">/*__ROTEIRO__*/</script>
-<script id="maplibre" type="text/plain">/*__MAPLIBRE__*/</script>
-<script id="maplibreCss" type="text/plain">/*__MAPLIBRECSS__*/</script>
-<script id="dUf" type="text/plain">/*__UF__*/</script>
-<script id="dUsinas" type="text/plain">/*__USINAS__*/</script>
-<script id="dRede" type="text/plain">/*__REDE__*/</script>
-<script id="dGeracao" type="text/plain">/*__GERACAO__*/</script>
-<script id="dGd" type="text/plain">/*__GD__*/</script>
-<script id="dSin" type="text/plain">/*__SIN__*/</script>
+<script id="dados" type="application/json">/*__DADOS__*/</script>
 <script>
 (async function () {
   'use strict';
@@ -484,19 +478,18 @@
     document.querySelectorAll('#linguas [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L));
   }
   traduzEstatico();
-  /* base64 → bytes pelo fetch de data: (decodificação nativa, sem o laço de charCodeAt em
-     megabytes de texto); o atob fica de reserva para quem recusar o data: */
-  async function bytesDe(b64) {
-    try { return (await fetch('data:application/octet-stream;base64,' + b64)).body; }
-    catch (e) { const s = atob(b64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Blob([b]).stream(); }
+  /* Cada bloco de dados é um arquivo dados/<nome>.<hash>.json.gz (zopfli), com o nome mudando
+     quando o conteúdo muda: o navegador guarda e só baixa de novo o que mudou. O Pages serve o .gz
+     como application/gzip (sem Content-Encoding); se algum servidor já entregar descomprimido,
+     o primeiro byte deixa de ser 0x1f e o texto é lido direto. */
+  const DADOS = JSON.parse(document.getElementById('dados').textContent);
+  async function carrega(id) {
+    const r = await fetch(DADOS[id]);
+    if (!r.ok) throw new Error(DADOS[id] + ': ' + r.status);
+    const b = new Uint8Array(await r.arrayBuffer());
+    const cru = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b;
+    return JSON.parse(new TextDecoder().decode(cru));
   }
-  async function descomprime(id) {
-    const el = document.getElementById(id), b64 = el.textContent.trim();
-    el.textContent = '';   // o texto base64 sai do DOM assim que é lido
-    const fluxo = (await bytesDe(b64)).pipeThrough(new DecompressionStream('gzip'));
-    return new TextDecoder().decode(await new Response(fluxo).arrayBuffer());
-  }
-  const carrega = async id => JSON.parse(await descomprime(id));
   /* Só usinas, rede e contorno entram antes do primeiro quadro. Série por usina, GD e SIN
      abrem quando alguém pede, ou no ocioso depois do mapa pronto — cada blob uma vez só. */
   const pendente = {};
@@ -518,10 +511,11 @@
   const cor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
   /* ---------- dados ---------- */
-  const [js, css] = await Promise.all([descomprime('maplibre'), descomprime('maplibreCss')]);
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  const sc = document.createElement('script'); sc.textContent = js; document.head.appendChild(sc); sc.remove();
-  const [UF, U, REDE] = await Promise.all(['dUf', 'dUsinas', 'dRede'].map(carrega));
+  const mapLibre = new Promise((ok, erro) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = DADOS.maplibreCss; document.head.appendChild(css);
+    const sc = document.createElement('script'); sc.src = DADOS.maplibre; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc);
+  });
+  const [UF, U, REDE] = await Promise.all(['dUf', 'dUsinas', 'dRede'].map(carrega).concat(mapLibre));
   let GER = null, GD = null, SIN = null;
   const NU = U.ceg.length;
   const CLASSES = U.classes;            // [[código, rótulo], …]

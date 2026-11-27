@@ -2,17 +2,20 @@
 
 ## O que é
 
-`index.html` — mapa autocontido do sistema elétrico brasileiro (usinas, transmissão,
+`index.html` — mapa do sistema elétrico brasileiro (usinas, transmissão,
 subestações, obras planejadas, geração distribuída), irmão do `../rios-do-brasil`. MapLibre GL
-4.7.1 vendorizada em `pipeline/vendor/` e dados embutidos em gzip+base64; **abrir por `file://`
-é requisito**. Nada pede à rede: estilo sem `glyphs`, `sprite` nem ladrilhos.
+4.7.1 vendorizada em `pipeline/vendor/`; os dados ficam em `dados/<nome>.<hash8>.json.gz` (zopfli,
+o hash do conteúdo no nome, para cache longo) e a página os busca por `fetch`. **Só roda servida
+por HTTP** (GitHub Pages; decidido em 2026-11-27, `file://` deixou de ser requisito). Nada pede a
+outro domínio: estilo sem `glyphs`, `sprite` nem ladrilhos.
 
 ## Como monta
 
 `pipeline/baixa_*.py` leem o lake do beelink (`lake.py`: SQL por stdin no DuckDB remoto,
 `-readonly`, já com `LOAD spatial` e `geometry_always_xy = true`) e escrevem JSON
 intermediário (gitignored). `monta_pagina.py` troca os marcadores `/*__X__*/` de
-`pipeline/template.html` e escreve `../index.html`. **Edite o template, nunca o `index.html`.**
+`pipeline/template.html`, escreve `../index.html` e refaz `../dados/` (apaga e grava de novo, com a
+lista dos arquivos no `<script id="dados">`). **Edite o template, nunca o `index.html`.**
 Cada script imprime as contagens de conferência; compare com `tasks/done/plataforma-v1.md`
 (seção "v1"), que tem os números medidos.
 
@@ -21,12 +24,16 @@ Português em nomes, comentários e commits (`type: descrição em minúscula`).
 ## Build, idioma e celular
 
 - `bun run build` (`scripts/build.js`, molde do `../cantography`) minifica o `index.html` para
-  `dist/` — tira os blobs base64 antes do minificador e os devolve intactos —, minifica o
+  `dist/` (a fonte base64 sai antes do minificador e volta intacta), copia `dados/`, minifica o
   `sw.js` com o cache nomeado pelo commit e copia ícones, manifest e `og.jpg`. O workflow do
-  Pages publica o `dist/`. O `index.html` da raiz continua sendo o produto versionado.
-- Os blobs são comprimidos com zopfli no `monta_pagina.py` (cai para gzip -9 sem o módulo).
-- Só usinas, rede e contorno descomprimem antes do primeiro quadro; série por usina, GD e SIN
-  abrem sob demanda (`precisaGer/precisaGd/precisaSin`) ou no ocioso depois do mapa pronto.
+  Pages publica o `dist/`. O `index.html` e o `dados/` da raiz são o produto versionado.
+- O `.gz` é zopfli (cai para gzip -9 sem o módulo). O Pages o serve como `application/gzip`, sem
+  `Content-Encoding`: a página abre com `DecompressionStream` e lê direto se o primeiro byte não
+  for `0x1f`. O service worker guarda `dados/` num cache à parte (`electra-dados`) que atravessa
+  deploys.
+- Só usinas, rede, contorno e a MapLibre vêm antes do primeiro quadro (com `<link rel=preload>`);
+  série por usina, GD e SIN baixam sob demanda (`precisaGer/precisaGd/precisaSin`) ou no ocioso
+  depois do mapa pronto.
 - **Todo texto de interface mora em `pipeline/i18n.js`** (PT e EN; chave ausente no EN cai no
   PT). Marcação estática usa `data-t` (texto), `data-tp` (placeholder) e `data-ta`
   (aria-label); JS usa `t('chave', …)`. Número e data seguem `LOC` (`pt-BR`/`en-US`). Padrão:
@@ -78,6 +85,7 @@ tour aberto por link toca mudo até o primeiro gesto (aviso "♪ Tap to turn the
 ## Verificação
 
 Sem testes automatizados ainda. Conferência visual pelo skill `terminal-browser`
-(`terminal-browser open ./index.html --split right`); a ficha abre por endereço:
+(`python3 -m http.server <porta> --bind 127.0.0.1` na raiz ou em `dist/`, e
+`terminal-browser open 127.0.0.1:<porta> --split right`; as portas 8765 e 8931 já têm outros servidores); a ficha abre por endereço:
 `#usina/<CodCEG>`, `#usina/~<índice>` (agregado), `#lt/<i>`, `#se/<i>`, `#gd/<i>`; `?sistema=1` abre o
 painel de operação.

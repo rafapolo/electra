@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Electra — a energia elétrica do Brasil</title>
+<title>Electra — Brazil’s electricity</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2314181f%22/%3E%3Cpath%20d%3D%22M18%204%208%2018h7l-2%2010%2011-15h-7z%22%20fill%3D%22%23f5b301%22/%3E%3C/svg%3E">
-<meta name="description" content="Mapa do sistema elétrico brasileiro: 22,8 mil usinas em operação, a rede básica de transmissão com o traçado de cada linha, as subestações, as obras planejadas e a geração distribuída de cada município.">
+<meta name="description" content="A map of Brazil’s power system: 6,792 plants in operation (220.9 GW), the transmission grid with the route of every line, substations, planned projects, rooftop solar in every municipality and 26 years of grid operation.">
+<link rel="canonical" href="https://rafapolo.github.io/electra/">
+<link rel="alternate" hreflang="en" href="https://rafapolo.github.io/electra/?lang=en">
+<link rel="alternate" hreflang="pt-BR" href="https://rafapolo.github.io/electra/?lang=pt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Electra">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:url" content="https://rafapolo.github.io/electra/">
+<meta property="og:title" content="Electra — Brazil’s electricity, mapped">
+<meta property="og:description" content="Where Brazil’s power comes from, where it flows and where it arrives: 6,792 plants, 2,243 transmission lines, 907 substations, rooftop solar in 5,561 municipalities and monthly grid operation since 2000. In English and Portuguese.">
+<meta property="og:image" content="https://rafapolo.github.io/electra/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Brazil with power plants as circles sized by capacity, coloured by source, over the violet web of high-voltage transmission lines">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Electra — Brazil’s electricity, mapped">
+<meta name="twitter:description" content="6,792 power plants, 2,243 transmission lines, 907 substations, rooftop solar in every municipality and grid operation since 2000.">
+<meta name="twitter:image" content="https://rafapolo.github.io/electra/og.jpg">
+<meta name="twitter:image:alt" content="Map of Brazil with power plants as circles sized by capacity, coloured by source, over the violet web of high-voltage transmission lines">
 <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0e12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -169,6 +188,10 @@
   .maplibregl-ctrl-attrib { display: none; }
 
   #alca { display: none; }
+  #linguas { position: absolute; top: 12px; right: 12px; display: flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+  #linguas button { border: 0; background: none; padding: 3px 9px; font: 600 11px/1.2 var(--mono); cursor: pointer; color: var(--ink-3); }
+  #linguas button[aria-pressed="true"] { background: var(--ink); color: var(--fundo); }
+  #lado h1 { padding-right: 70px; }
   html, body { height: 100dvh; overscroll-behavior: none; }
   @media (max-width: 720px) {
     /* folhas de baixo (como no cantography): alças, áreas seguras do notch e da barra de
@@ -178,8 +201,10 @@
       padding-bottom: calc(14px + env(safe-area-inset-bottom)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     #lado { max-height: min(78dvh, calc(var(--vvh, 100dvh) - 56px)); padding-top: 4px; transition: max-height .25s ease; z-index: 4; }
     #lado.recolhido { max-height: calc(150px + env(safe-area-inset-bottom)); overflow: hidden; }
-    #lado.recolhido > :not(#alca):not(h1):not(#busca):not(.sub) { visibility: hidden; }
+    #lado.recolhido > :not(#alca):not(#linguas):not(h1):not(#busca):not(.sub) { visibility: hidden; }
     #lado.recolhido .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
+    #linguas { top: 26px; right: calc(14px + env(safe-area-inset-right)); }
+    #linguas button { padding: 7px 11px; font-size: 12px; }
     #alca { display: flex; justify-content: center; width: 100%; height: 22px; padding: 0; margin: 0 0 2px; border: 0; background: none; cursor: grab; touch-action: none; }
     #alca span { width: 40px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .5; margin-top: 8px; }
     h1 { font-size: 16px; }
@@ -207,58 +232,59 @@
   @media (max-width: 720px) and (prefers-reduced-motion: reduce) { #lado { transition: none; } }
 </style>
 
-<div id="mapa" role="application" aria-label="Mapa do sistema elétrico brasileiro"></div>
-<div id="carregando">Carregando as usinas e a rede de transmissão…</div>
+<div id="mapa" role="application" data-ta="mapa" aria-label="Mapa do sistema elétrico brasileiro"></div>
+<div id="carregando" data-t="carregando">Loading power plants and the transmission grid…</div>
 
-<aside id="lado" class="painel" aria-label="Camadas e legenda">
-  <button type="button" id="alca" aria-expanded="true" aria-controls="lado" aria-label="Mostrar ou esconder camadas e legenda"><span></span></button>
-  <h1><span class="raio">⚡</span> A energia elétrica do Brasil</h1>
-  <p class="sub">De onde vem, por onde passa e onde chega. <span id="totais" class="num"></span></p>
+<aside id="lado" class="painel" data-ta="lado" aria-label="Camadas e legenda">
+  <button type="button" id="alca" aria-expanded="true" aria-controls="lado" data-ta="alca" aria-label="Mostrar ou esconder camadas e legenda"><span></span></button>
+  <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR">PT</button><button type="button" data-l="en" lang="en">EN</button></div>
+  <h1><span class="raio">⚡</span> <span data-t="h1">A energia elétrica do Brasil</span></h1>
+  <p class="sub"><span data-t="sub">De onde vem, por onde passa e onde chega.</span> <span id="totais" class="num"></span></p>
   <div id="busca">
-    <input id="q" type="search" placeholder="Buscar usina, subestação ou município" autocomplete="off"
-      role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-label="Buscar">
+    <input id="q" type="search" data-tp="busca" placeholder="Buscar usina, subestação ou município" autocomplete="off"
+      role="combobox" aria-expanded="false" aria-controls="sugestoes" data-ta="buscaRot" aria-label="Buscar">
     <ul id="sugestoes" role="listbox"></ul>
   </div>
 
-  <h2>Camadas</h2>
+  <h2 data-t="camadas">Camadas</h2>
   <div class="camadas">
-    <label><input type="checkbox" data-camada="usinas" checked> Usinas em operação <span class="n num" id="nUsinas"></span></label>
-    <label><input type="checkbox" data-camada="lt" checked> Linhas de transmissão (traçados) <span class="n num" id="nLt"></span></label>
-    <label><input type="checkbox" data-camada="se" checked> Subestações <span class="n num" id="nSe"></span></label>
-    <label><input type="checkbox" data-camada="plan"> Obras planejadas (EPE) <span class="n num" id="nPlan"></span></label>
-    <label><input type="checkbox" data-camada="gd"> Geração distribuída por município <span class="n num" id="nGd"></span></label>
+    <label><input type="checkbox" data-camada="usinas" checked> <span data-t="lUsinas">Usinas em operação</span> <span class="n num" id="nUsinas"></span></label>
+    <label><input type="checkbox" data-camada="lt" checked> <span data-t="lLt">Linhas de transmissão (traçados)</span> <span class="n num" id="nLt"></span></label>
+    <label><input type="checkbox" data-camada="se" checked> <span data-t="lSe">Subestações</span> <span class="n num" id="nSe"></span></label>
+    <label><input type="checkbox" data-camada="plan"> <span data-t="lPlan">Obras planejadas (EPE)</span> <span class="n num" id="nPlan"></span></label>
+    <label><input type="checkbox" data-camada="gd"> <span data-t="lGd">Geração distribuída por município</span> <span class="n num" id="nGd"></span></label>
   </div>
 
-  <button type="button" id="btSistema" aria-expanded="false" aria-controls="sistema"><span><b>Operação do sistema</b><br><small style="color:var(--ink-3)">carga, geração, reservatórios, preço, corte de eólica e solar</small></span><span aria-hidden="true">↗</span></button>
+  <button type="button" id="btSistema" aria-expanded="false" aria-controls="sistema"><span><b data-t="btSis">Operação do sistema</b><br><small style="color:var(--ink-3)" data-t="btSisSub">carga, geração, reservatórios, preço, corte de eólica e solar</small></span><span aria-hidden="true">↗</span></button>
 
-  <h2>Fontes · potência fiscalizada</h2>
+  <h2 data-t="fontesH">Fontes · potência fiscalizada</h2>
   <div class="barra" id="barraFontes" aria-hidden="true"></div>
   <div id="fontes"></div>
-  <p class="nota">Toque numa fonte para ligá-la ou desligá-la no mapa. O tamanho do círculo é a potência. A potência inclui os sistemas individuais.</p>
+  <p class="nota" data-t="fontesNota">Toque numa fonte para ligá-la ou desligá-la no mapa. O tamanho do círculo é a potência. A potência inclui os sistemas individuais.</p>
   <p class="nota" id="nInd"></p>
 
-  <h2>Tensão da transmissão</h2>
+  <h2 data-t="tensaoH">Tensão da transmissão</h2>
   <div id="tensoes"></div>
-  <p class="nota">Traçado da EPE; tensão, dono e extensão do cadastro do ONS quando a linha casa (<span id="nCasa" class="num"></span> dos traçados; o resto é quase todo ramal de usina). ±600 e ±800 kV são corrente contínua.</p>
+  <p class="nota" id="tensaoNota"></p>
 
   <div id="rodape">
-    Dados: ANEEL (SIGA, geração distribuída), ONS (rede básica, geração por usina), EPE (traçados e obras), IBGE (malhas).
-    Retratos da ANEEL: usinas de <span id="dataSiga" class="num"></span>, geração distribuída de <span id="dataGd" class="num"></span>.
+    <span data-t="dados">Dados: ANEEL (SIGA, geração distribuída), ONS (rede básica, geração por usina, operação), EPE (traçados e obras), IBGE (malhas).</span>
+    <span id="retratos"></span>
     <div style="margin-top:6px"><button type="button" id="tema">Tema: sistema</button></div>
   </div>
 </aside>
 
-<aside id="ficha" class="painel" aria-live="polite" aria-label="Ficha">
-  <button id="fechar" type="button" aria-label="Fechar ficha">×</button>
+<aside id="ficha" class="painel" aria-live="polite" data-ta="ficha" aria-label="Ficha">
+  <button id="fechar" type="button" data-ta="fecharFicha" aria-label="Fechar ficha">×</button>
   <div id="fichaCorpo"></div>
 </aside>
-<section id="sistema" class="painel" aria-label="Operação do sistema interligado">
-  <header><h3>Operação do sistema interligado</h3>
-    <div class="abas" id="abasSub" role="group" aria-label="Subsistema"></div>
-    <div class="abas" id="abasJan" role="group" aria-label="Janela"></div>
-    <button id="fecharSis" type="button" aria-label="Fechar">×</button></header>
+<section id="sistema" class="painel" data-ta="sisH" aria-label="Operação do sistema interligado">
+  <header><h3 data-t="sisH">Operação do sistema interligado</h3>
+    <div class="abas" id="abasSub" role="group" data-ta="sisSub" aria-label="Subsistema"></div>
+    <div class="abas" id="abasJan" role="group" data-ta="sisJan" aria-label="Janela"></div>
+    <button id="fecharSis" type="button" data-ta="fechar" aria-label="Fechar">×</button></header>
   <div class="grade" id="graficos"></div>
-  <p class="nota">Médias mensais do ONS (balanço horário, EAR diária, CMO semanal, restrição de meia hora). O total SIN do balanço é a linha própria do ONS, não a soma dos subsistemas. Corte: geração limitada por ordem do operador ÷ (gerada + limitada); a parte que o ONS reconhece como indenizável é menor. Último mês pode estar incompleto.</p>
+  <p class="nota" data-t="sisNota"></p>
 </section>
 <div id="dica" class="painel"></div>
 
@@ -273,6 +299,24 @@
 <script>
 (async function () {
   'use strict';
+  /*__I18N__*/
+  /* idioma: ?lang= na URL > escolha guardada > inglês (padrão) */
+  const LINGUAS = ['pt', 'en'];
+  let L = (location.search.match(/[?&]lang=(pt|en)/) || [])[1];
+  if (!L) { try { L = localStorage.getItem('electra-lingua'); } catch (e) {} }
+  if (!LINGUAS.includes(L)) L = 'en';
+  let LOC = L === 'pt' ? 'pt-BR' : 'en-US';
+  const t = (k, ...a) => { const v = I18N[L][k] ?? I18N.pt[k]; return typeof v === 'function' ? v(...a) : v; };
+  function traduzEstatico() {
+    document.documentElement.lang = LOC;
+    document.title = t('titulo');
+    document.querySelector('meta[name="description"]').content = t('descricao');
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+    document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); });
+    document.querySelectorAll('[data-ta]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.ta)); });
+    document.querySelectorAll('#linguas [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L));
+  }
+  traduzEstatico();
   /* base64 → bytes pelo fetch de data: (decodificação nativa, sem o laço de charCodeAt em
      megabytes de texto); o atob fica de reserva para quem recusar o data: */
   async function bytesDe(b64) {
@@ -292,13 +336,13 @@
   const sobDemanda = id => pendente[id] || (pendente[id] = carrega(id));
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fmt = (v, d = 0) => v == null || isNaN(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmt = (v, d = 0) => v == null || isNaN(v) ? '—' : v.toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
   const potencia = kw => kw >= 1e6 ? fmt(kw / 1e6, 2) + ' GW' : kw >= 1e3 ? fmt(kw / 1e3, kw >= 1e5 ? 0 : 1) + ' MW' : fmt(kw, 0) + ' kW';
   const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const ceg14 = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
 
   if (typeof DecompressionStream === 'undefined') {
-    $('#carregando').textContent = 'Este navegador não descomprime os dados embutidos (falta DecompressionStream). Use um Chrome, Firefox ou Safari recente.';
+    $('#carregando').textContent = t('semDS');
     return;
   }
 
@@ -309,7 +353,7 @@
   function aplicaTema() {
     const r = document.documentElement;
     if (tema === 'sistema') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', tema === 'claro' ? 'light' : 'dark');
-    $('#tema').textContent = 'Tema: ' + tema;
+    $('#tema').textContent = t('tema') + ': ' + t('temas')[tema];
   }
   aplicaTema();
   const cor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -323,6 +367,9 @@
   const NU = U.ceg.length;
   const CLASSES = U.classes;            // [[código, rótulo], …]
   const VAR_CLASSE = c => '--f-' + c.toLowerCase();
+  const rotClasse = i => t('cl')[CLASSES[i][0]] || CLASSES[i][1];
+  const comb = c => L === 'en' ? (COMB_EN[c] || c) : c;
+  const dono = d => d === 'pessoa física (omitido)' ? t('pessoaFisica') : d;
 
   /* ---------- totais e legenda das fontes ---------- */
   const porClasse = CLASSES.map(() => ({ n: 0, kw: 0 }));
@@ -333,22 +380,26 @@
   const ltEx = LT.filter(l => !l.st), ltPl = LT.filter(l => l.st);
   const seEx = SE.filter(s => !s.st), sePl = SE.filter(s => s.st);
   const kmOns = ltEx.reduce((a, l) => a + (l.ons ? l.km : 0), 0);
-  $('#totais').textContent = `${fmt(kwTotal / 1e6, 1)} GW em ${fmt(NU - nMun)} usinas.`;
-  $('#nUsinas').textContent = fmt(NU - nMun);
-  $('#nInd').textContent = `Os ${fmt(nInd)} registros restantes do cadastro da ANEEL são sistemas individuais de até 10 kW (quase todos painéis solares) em casas de comunidades isoladas, cadastrados com o nome do morador: aparecem somados por município e fonte, sem nome, em ${fmt(nMun)} pontos.`;
-  $('#nLt').textContent = fmt(ltEx.length);
-  $('#nCasa').textContent = fmt(ltEx.filter(l => l.ons).length);
-  $('#nSe').textContent = fmt(seEx.length);
-  $('#nPlan').textContent = fmt(ltPl.length + sePl.length);
-  const data = d => d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-  $('#dataSiga').textContent = data(U.data);
+  function preencheTotais() {
+    $('#totais').textContent = t('totais', fmt(kwTotal / 1e6, 1), fmt(NU - nMun));
+    $('#nUsinas').textContent = fmt(NU - nMun);
+    $('#nInd').textContent = t('nInd', fmt(nInd), fmt(nMun));
+    $('#nLt').textContent = fmt(ltEx.length);
+    $('#tensaoNota').textContent = t('tensaoNota', fmt(ltEx.filter(l => l.ons).length));
+    $('#nSe').textContent = fmt(seEx.length);
+    $('#nPlan').textContent = fmt(ltPl.length + sePl.length);
+    $('#retratos').textContent = t('retratos', data(U.data), GD ? data(GD.data) : '…');
+    if (GD) $('#nGd').textContent = fmt(GD.kw.reduce((a, b) => a + b, 0) / 1e6, 1) + ' GW';
+  }
+  function data(d) { return d ? new Date(d + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; }
+  preencheTotais();
 
   const ligadas = new Set(CLASSES.map((_, i) => i));
   const ordem = CLASSES.map((_, i) => i).sort((a, b) => porClasse[b].kw - porClasse[a].kw);
   function montaFontes() {
     $('#fontes').innerHTML = ordem.map(i => `<button type="button" data-c="${i}" aria-pressed="${ligadas.has(i)}">
       <span class="bola" style="background:var(${VAR_CLASSE(CLASSES[i][0])})"></span>
-      <span>${esc(CLASSES[i][1])}</span>
+      <span>${esc(rotClasse(i))}</span>
       <span class="q num">${fmt(porClasse[i].n)}</span>
       <span class="gw num">${fmt(porClasse[i].kw / 1e6, 1)} GW</span></button>`).join('');
     $('#barraFontes').innerHTML = ordem.map(i => `<span style="flex:${porClasse[i].kw};background:var(${VAR_CLASSE(CLASSES[i][0])})"></span>`).join('');
@@ -356,8 +407,9 @@
   montaFontes();
 
   const KV = [[230, 'kv-0', '≤ 230'], [345, 'kv-1', '345'], [440, 'kv-2', '440'], [525, 'kv-3', '500–525'], [9999, 'kv-4', '±600–800']];
-  $('#tensoes').innerHTML = KV.map(([, v, r], i) => `<span><i style="height:${1 + i}px;background:var(--${v})"></i><span class="num">${r}</span></span>`).join('')
-    + `<span><i style="height:2px;background:repeating-linear-gradient(90deg,var(--plan) 0 4px,transparent 4px 7px)"></i>planejada</span>`;
+  const montaTensoes = () => { $('#tensoes').innerHTML = KV.map(([, v, r], i) => `<span><i style="height:${1 + i}px;background:var(--${v})"></i><span class="num">${r}</span></span>`).join('')
+    + `<span><i style="height:2px;background:repeating-linear-gradient(90deg,var(--plan) 0 4px,transparent 4px 7px)"></i>${t('planejada')}</span>`; };
+  montaTensoes();
 
   /* ---------- GeoJSON das camadas (só índice e o que o estilo usa) ---------- */
   const ordU = [...Array(NU).keys()].sort((a, b) => U.kw[b] - U.kw[a]);   // grandes por baixo
@@ -378,13 +430,12 @@
     const g = await sobDemanda('dGd');
     if (GD) return GD;
     GD = g;
-    $('#nGd').textContent = fmt(GD.kw.reduce((a, b) => a + b, 0) / 1e6, 1) + ' GW';
-    $('#dataGd').textContent = data(GD.data);
+    preencheTotais();
     const ord = [...GD.m.keys()].sort((a, b) => GD.kw[b] - GD.kw[a]);
     map.getSource('gd')?.setData({ type: 'FeatureCollection', features: ord.map(i => ({
       type: 'Feature', id: i, properties: { i, mw: GD.kw[i] / 1000 },
       geometry: { type: 'Point', coordinates: [GD.lon[i], GD.lat[i]] } })) });
-    GD.m.forEach((_, i) => indice.push({ t: 'gd', i, k: norm(GD.nome[i]), peso: GD.kw[i], rot: GD.nome[i] + ' (' + GD.uf[i] + ')', sub: 'município · GD ' + potencia(GD.kw[i]) }));
+    GD.m.forEach((_, i) => indice.push({ t: 'gd', i, k: norm(GD.nome[i]), peso: GD.kw[i], rot: GD.nome[i] + ' (' + GD.uf[i] + ')', sub: () => t('buscaMun') + ' ' + potencia(GD.kw[i]) }));
     return GD;
   }
   const precisaGer = async () => GER || (GER = await sobDemanda('dGeracao'));
@@ -502,8 +553,8 @@
     const marcas = [0, max / 2, max].map(val => `<text class="eixo" x="${pe - 4}" y="${y(val) + 3}" text-anchor="end">${fmt(val, 0)}</text>
       <line x1="${pe}" x2="${W - pd}" y1="${y(val)}" y2="${y(val)}" stroke="var(--rule)"/>`).join('');
     const inst = mwInst ? `<line x1="${pe}" x2="${W - pd}" y1="${y(mwInst)}" y2="${y(mwInst)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>
-      <text class="eixo" x="${W - pd}" y="${y(mwInst) - 3}" text-anchor="end">potência ${fmt(mwInst, 0)} MW</text>` : '';
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Geração média mensal, em MWmed">${marcas}${inst}
+      <text class="eixo" x="${W - pd}" y="${y(mwInst) - 3}" text-anchor="end">${t('potEixo', fmt(mwInst, 0))}</text>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('serieRot')}">${marcas}${inst}
       ${anos.map(([i, a]) => `<text class="eixo" x="${x(i)}" y="${H - 4}" text-anchor="middle">${a}</text>`).join('')}
       <path d="${d}" fill="none" stroke="var(--cor-ficha)" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
   }
@@ -513,6 +564,7 @@
   const fonteSel = { type: 'FeatureCollection', features: [] };
   function marca(geom) { fonteSel.features = geom ? [{ type: 'Feature', geometry: geom, properties: {} }] : []; map.getSource('sel')?.setData(fonteSel); }
 
+  const mesAno = d => d.toLocaleDateString(LOC, { month: 'short', year: 'numeric' });
   function fichaUsina(i) {
     if (U.ap[i] === 2) return fichaIndividual(i);
     const c = CLASSES[U.c[i]], mw = U.kw[i] / 1000, s = GER[ceg14(U.ceg[i])];
@@ -525,70 +577,71 @@
       const maior = mw && pico > mw * 1.1;
       const fc = med != null && mw && !maior ? med / mw : null;
       const fimM = new Date(+s[0].slice(0, 4), +s[0].slice(5, 7) - 1 + v.length - 1, 1);
-      serie = `<div class="serie"><h2 style="margin-top:4px">Geração verificada pelo ONS · MWmed por mês</h2>
-        <div class="destaque"><div><b>${fmt(med, 0)}</b><small>MWmed, últimos 12 meses</small></div>
-        <div><b>${fc == null ? '—' : fmt(fc * 100, 0) + '%'}</b><small>fator de capacidade</small></div></div>
+      serie = `<div class="serie"><h2 style="margin-top:4px">${t('gerH')}</h2>
+        <div class="destaque"><div><b>${fmt(med, 0)}</b><small>${t('ult12')}</small></div>
+        <div><b>${fc == null ? '—' : fmt(fc * 100, 0) + '%'}</b><small>${t('fc')}</small></div></div>
         ${serieSvg(s, mw)}
-        <p class="nota">${s[0].slice(0, 4)} a ${fimM.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}. Média das horas de cada mês; mês com menos de 20 dias medidos fica em branco.</p>
-        ${maior ? `<p class="aviso">A geração do ONS chega a ${fmt(pico, 0)} MWmed, acima dos ${fmt(mw, 0)} MW fiscalizados pela ANEEL: o operador mede a usina inteira (em Itaipu, as duas metades, brasileira e paraguaia), e a ANEEL só a parte desta outorga. Por isso não há fator de capacidade.</p>` : ''}</div>`;
+        <p class="nota">${t('serieNota', s[0].slice(0, 4), mesAno(fimM))}</p>
+        ${maior ? `<p class="aviso">${t('maior', fmt(pico, 0), fmt(mw, 0))}</p>` : ''}</div>`;
     } else {
-      serie = `<p class="nota" style="margin-top:12px">Sem série horária no ONS: só as usinas despachadas individualmente pelo operador (${fmt(Object.keys(GER).length)} CEG) têm geração publicada por usina. Parques eólicos e solares costumam vir somados em "conjuntos".</p>`;
+      serie = `<p class="nota" style="margin-top:12px">${t('semSerie', fmt(Object.keys(GER).length))}</p>`;
     }
-    return `<div class="tipo" style="color:var(${VAR_CLASSE(c[0])})"><span class="bola" style="width:10px;height:10px;border-radius:50%;background:currentColor"></span>${esc(c[1])}${U.comb[i] && c[0] !== 'UFV' && c[0] !== 'EOL' ? ' · ' + esc(U.comb[i]) : ''}</div>
+    return `<div class="tipo" style="color:var(${VAR_CLASSE(c[0])})"><span class="bola" style="width:10px;height:10px;border-radius:50%;background:currentColor"></span>${esc(rotClasse(U.c[i]))}${U.comb[i] && c[0] !== 'UFV' && c[0] !== 'EOL' ? ' · ' + esc(comb(U.comb[i])) : ''}</div>
       <h3>${esc(U.nome[i])}</h3>
       <p class="onde">${esc(U.mun[i] || U.uf[i])}</p>
-      <div class="destaque"><div><b>${potencia(U.kw[i])}</b><small>potência fiscalizada</small></div>
-        <div><b>${U.ini[i] ? U.ini[i].slice(0, 4) : '—'}</b><small>entrada em operação</small></div></div>
+      <div class="destaque"><div><b>${potencia(U.kw[i])}</b><small>${t('potFisc')}</small></div>
+        <div><b>${U.ini[i] ? U.ini[i].slice(0, 4) : '—'}</b><small>${t('entrada')}</small></div></div>
       <dl>
-        ${U.bacia[i] ? `<dt>Sub-bacia</dt><dd>${esc(U.bacia[i])}</dd>` : ''}
-        <dt>Proprietário</dt><dd>${esc(U.dono[i] || '—')}</dd>
+        ${U.bacia[i] ? `<dt>${t('subBacia')}</dt><dd>${esc(U.bacia[i])}</dd>` : ''}
+        <dt>${t('proprietario')}</dt><dd>${esc(dono(U.dono[i]) || '—')}</dd>
         <dt>CEG</dt><dd class="num">${esc(U.ceg[i])}</dd>
-        <dt>Localização</dt><dd>${U.ap[i] ? 'aproximada: sede do município (o SIGA não traz coordenada válida)' : 'coordenada do SIGA'}</dd>
+        <dt>${t('localizacao')}</dt><dd>${U.ap[i] ? t('locAprox') : t('locSiga')}</dd>
       </dl>${serie}`;
   }
   function fichaIndividual(i) {
     const c = CLASSES[U.c[i]];
-    return `<div class="tipo" style="color:var(${VAR_CLASSE(c[0])})"><span class="bola" style="width:10px;height:10px;border-radius:50%;background:currentColor"></span>Sistemas individuais · ${esc(c[1])}</div>
-      <h3>${esc(U.nome[i])}</h3><p class="onde">${esc(U.mun[i])}</p>
-      <div class="destaque"><div><b>${fmt(U.q[i])}</b><small>sistemas</small></div><div><b>${potencia(U.kw[i])}</b><small>somados</small></div>
-        <div><b>${fmt(U.kw[i] / U.q[i], 1)} kW</b><small>por sistema</small></div></div>
-      <dl><dt>Distribuidora</dt><dd>${esc(U.dono[i])}</dd><dt>Localização</dt><dd>sede do município (soma)</dd></dl>
-      <p class="nota">${c[0] === 'UFV' ? 'Painéis solares que a distribuidora instala, um por casa, onde a rede não chega (várzea, ilhas, aldeias).' : 'Geradores de até 10 kW registrados pela distribuidora.'} A ANEEL cadastra cada um como usina, com o nome do morador e a coordenada da casa; aqui eles vão somados, sem nome.</p>`;
+    const nome = L === 'en' ? `${t('indTipo')} · ${U.mun[i].replace(/ - [A-Z]{2}$/, '')}` : U.nome[i];
+    return `<div class="tipo" style="color:var(${VAR_CLASSE(c[0])})"><span class="bola" style="width:10px;height:10px;border-radius:50%;background:currentColor"></span>${t('indTipo')} · ${esc(rotClasse(U.c[i]))}</div>
+      <h3>${esc(nome)}</h3><p class="onde">${esc(U.mun[i])}</p>
+      <div class="destaque"><div><b>${fmt(U.q[i])}</b><small>${t('sistemas')}</small></div><div><b>${potencia(U.kw[i])}</b><small>${t('somados')}</small></div>
+        <div><b>${fmt(U.kw[i] / U.q[i], 1)} kW</b><small>${t('porSistema')}</small></div></div>
+      <dl><dt>${t('distribuidora')}</dt><dd>${esc(U.dono[i])}</dd><dt>${t('localizacao')}</dt><dd>${t('locSoma')}</dd></dl>
+      <p class="nota">${c[0] === 'UFV' ? t('indNotaUfv') : t('indNotaOut')} ${t('indNota')}</p>`;
   }
   function fichaLt(i) {
     const l = LT[i], dc = l.kv >= 590;
-    return `<div class="tipo" style="color:var(${l.st ? '--plan' : '--kv-3'})">Linha de transmissão${l.st ? ' planejada' : ''}${dc ? ' · corrente contínua' : ''}</div>
+    return `<div class="tipo" style="color:var(${l.st ? '--plan' : '--kv-3'})">${t('lt')}${l.st ? t('ltPlan') : ''}${dc ? t('cc') : ''}</div>
       <h3>${esc(l.n)}</h3>
-      <div class="destaque"><div><b>${dc ? '±' : ''}${fmt(l.kv)} kV</b><small>tensão</small></div>
-        <div><b>${fmt(l.km, 0)} km</b><small>extensão${l.ons ? ' (ONS)' : l.st ? ' (pela geometria)' : ' (EPE)'}</small></div>
-        <div><b>${l.a || '—'}</b><small>${l.st ? 'ano previsto' : 'entrada em operação'}</small></div></div>
-      <dl>${l.d ? `<dt>${l.ons ? 'Proprietário' : 'Concessionária'}</dt><dd>${esc(l.d)}</dd>` : ''}
-        ${l.rb ? `<dt>Rede</dt><dd>${l.rb === 'BASICA' ? 'básica' : 'complementar'}</dd>` : ''}
-        ${l.cap ? `<dt>Capacidade operativa</dt><dd class="num">${fmt(l.cap)} A</dd>` : ''}
-        <dt>Origem</dt><dd>${l.st ? 'EPE, Plano de expansão' : l.ons ? 'traçado EPE, atributos ONS' : 'EPE (sem par no cadastro do ONS)'}</dd></dl>`;
+      <div class="destaque"><div><b>${dc ? '±' : ''}${fmt(l.kv)} kV</b><small>${t('tensao')}</small></div>
+        <div><b>${fmt(l.km, 0)} km</b><small>${t('extensao')}${l.ons ? t('extOns') : l.st ? t('extGeo') : t('extEpe')}</small></div>
+        <div><b>${l.a || '—'}</b><small>${l.st ? t('anoPrev') : t('entrada')}</small></div></div>
+      <dl>${l.d ? `<dt>${l.ons ? t('proprietario') : t('concessionaria')}</dt><dd>${esc(l.d)}</dd>` : ''}
+        ${l.rb ? `<dt>${t('rede')}</dt><dd>${l.rb === 'BASICA' ? t('basica') : t('complementar')}</dd>` : ''}
+        ${l.cap ? `<dt>${t('capOp')}</dt><dd class="num">${fmt(l.cap)} A</dd>` : ''}
+        <dt>${t('origem')}</dt><dd>${l.st ? t('origPlan') : l.ons ? t('origLtOns') : t('origLtEpe')}</dd></dl>`;
   }
   function fichaSe(i) {
     const s = SE[i];
-    return `<div class="tipo" style="color:var(${s.st ? '--plan' : '--kv-3'})">Subestação${s.st ? ' planejada' : ''}</div>
-      <h3>${esc(s.n)}</h3><p class="onde">${esc(s.uf)}${s.sub ? ' · subsistema ' + esc(s.sub) : ''}</p>
+    return `<div class="tipo" style="color:var(${s.st ? '--plan' : '--kv-3'})">${t('se')}${s.st ? t('sePlan') : ''}</div>
+      <h3>${esc(s.n)}</h3><p class="onde">${esc(s.uf)}${s.sub ? ' · ' + t('subsistema') + ' ' + esc(s.sub) : ''}</p>
       <div class="destaque"><div><b>${s.kv.length ? s.kv.join('/') : '—'}</b><small>kV</small></div>
-        ${s.st ? `<div><b>${esc(s.a || '—')}</b><small>ano previsto</small></div>` :
-        `<div><b>${fmt(s.mva)}</b><small>MVA em ${fmt(s.tr)} transformador${s.tr === 1 ? '' : 'es'}</small></div>`}</div>
-      <dl>${s.d ? `<dt>Agente principal</dt><dd>${esc(s.d)}</dd>` : ''}
-      <dt>Origem</dt><dd>${s.st ? 'EPE, Plano de expansão' : 'ONS, cadastro da rede básica'}</dd></dl>
-      ${!s.st && !s.tr ? '<p class="nota">Sem transformador da rede básica casado a esta subestação (pátio de manobra, ou nome que não bate com o cadastro de transformação).</p>' : ''}`;
+        ${s.st ? `<div><b>${esc(s.a || '—')}</b><small>${t('anoPrev')}</small></div>` :
+        `<div><b>${fmt(s.mva)}</b><small>${t('mvaEm', s.tr)}</small></div>`}</div>
+      <dl>${s.d ? `<dt>${t('agente')}</dt><dd>${esc(s.d)}</dd>` : ''}
+      <dt>${t('origem')}</dt><dd>${s.st ? t('origPlan') : t('origSe')}</dd></dl>
+      ${!s.st && !s.tr ? `<p class="nota">${t('seSemTr')}</p>` : ''}`;
   }
   function fichaGd(i) {
     const res = GD.n[i] ? GD.res[i] / GD.n[i] : 0;
-    return `<div class="tipo" style="color:var(--gd)">Geração distribuída</div>
+    return `<div class="tipo" style="color:var(--gd)">${t('gd')}</div>
       <h3>${esc(GD.nome[i])}</h3><p class="onde">${esc(GD.uf[i])}</p>
-      <div class="destaque"><div><b>${potencia(GD.kw[i])}</b><small>instalados</small></div>
-        <div><b>${fmt(GD.n[i])}</b><small>instalações</small></div></div>
-      <dl><dt>Solar</dt><dd class="num">${fmt(100 * (GD.solar[i] || 0) / (GD.kw[i] || 1), 0)}% da potência</dd>
-        <dt>Residenciais</dt><dd class="num">${fmt(res * 100, 0)}% das instalações</dd>
-        <dt>Unidades que recebem crédito</dt><dd class="num">${fmt(GD.uc[i])}</dd>
-        <dt>Distribuidora</dt><dd>${esc(GD.ag[i])}</dd></dl>
-      <p class="nota">Painéis em telhado, terreno e pequenas usinas ligadas à rede da distribuidora (micro e minigeração). Somados por município: o mapa não mostra instalação por endereço.</p>`;
+      <div class="destaque"><div><b>${potencia(GD.kw[i])}</b><small>${t('instalados')}</small></div>
+        <div><b>${fmt(GD.n[i])}</b><small>${t('instalacoes')}</small></div></div>
+      <dl><dt>Solar</dt><dd class="num">${fmt(100 * (GD.solar[i] || 0) / (GD.kw[i] || 1), 0)}${t('daPot')}</dd>
+        <dt>${t('residenciais')}</dt><dd class="num">${fmt(res * 100, 0)}${t('dasInst')}</dd>
+        <dt>${t('ucCred')}</dt><dd class="num">${fmt(GD.uc[i])}</dd>
+        <dt>${t('distribuidora')}</dt><dd>${esc(GD.ag[i])}</dd></dl>
+      <p class="nota">${t('gdNota')}</p>`;
   }
   const FICHAS = { usina: fichaUsina, lt: fichaLt, se: fichaSe, gd: fichaGd };
   function geomDe(tipo, i) {
@@ -646,10 +699,10 @@
   }
   function rotulo(h) {
     const { tipo, i } = h;
-    if (tipo === 'usina') return `<b>${esc(U.nome[i])}</b><br><span class="num">${U.ap[i] === 2 ? fmt(U.q[i]) + ' sistemas · ' : ''}${potencia(U.kw[i])}</span> · ${esc(CLASSES[U.c[i]][1])}`;
+    if (tipo === 'usina') return `<b>${esc(U.nome[i])}</b><br><span class="num">${U.ap[i] === 2 ? t('dicaInd', fmt(U.q[i])) : ''}${potencia(U.kw[i])}</span> · ${esc(rotClasse(U.c[i]))}`;
     if (tipo === 'lt') return `<b>${esc(LT[i].n)}</b><br><span class="num">${fmt(LT[i].kv)} kV · ${fmt(LT[i].km, 0)} km</span>`;
     if (tipo === 'se') return `<b>${esc(SE[i].n)}</b><br><span class="num">${SE[i].kv.join('/')} kV</span>`;
-    return `<b>${esc(GD.nome[i])} (${esc(GD.uf[i])})</b><br><span class="num">${potencia(GD.kw[i])} · ${fmt(GD.n[i])} instalações</span>`;
+    return `<b>${esc(GD.nome[i])} (${esc(GD.uf[i])})</b><br><span class="num">${potencia(GD.kw[i])} · ${t('dicaGd', fmt(GD.n[i]))}</span>`;
   }
   const dica = $('#dica');
   map.on('mousemove', e => {
@@ -666,8 +719,8 @@
 
   /* ---------- busca ---------- */
   const indice = [];
-  for (let i = 0; i < NU; i++) indice.push({ t: 'usina', i, k: norm(U.nome[i]), peso: U.kw[i], rot: U.nome[i], sub: potencia(U.kw[i]) + ' · ' + U.uf[i] });
-  SE.forEach((s, i) => indice.push({ t: 'se', i, k: norm(s.n), peso: (s.mva || 0) * 100, rot: s.n, sub: 'subestação' + (s.st ? ' planejada' : '') + (s.uf ? ' · ' + s.uf : '') }));
+  for (let i = 0; i < NU; i++) indice.push({ t: 'usina', i, k: norm(U.nome[i]), peso: U.kw[i], rot: U.ap[i] === 2 && L === 'en' ? t('indTipo') + ' · ' + U.mun[i] : U.nome[i], sub: () => potencia(U.kw[i]) + ' · ' + U.uf[i] });
+  SE.forEach((s, i) => indice.push({ t: 'se', i, k: norm(s.n), peso: (s.mva || 0) * 100, rot: s.n, sub: () => (s.st ? t('buscaSePlan') : t('buscaSe')) + (s.uf ? ' · ' + s.uf : '') }));
   const q = $('#q'), ul = $('#sugestoes');
   let achados = [], sel = -1;
   function sugere() {
@@ -678,7 +731,7 @@
       achados = [...comeca.sort((a, b) => b.peso - a.peso), ...contem.sort((a, b) => b.peso - a.peso)].slice(0, 12);
     }
     sel = -1;
-    ul.innerHTML = achados.map((e, j) => `<li role="option" id="op${j}" data-j="${j}"><span>${esc(e.rot)}</span><small class="num">${esc(e.sub)}</small></li>`).join('');
+    ul.innerHTML = achados.map((e, j) => `<li role="option" id="op${j}" data-j="${j}"><span>${esc(e.rot)}</span><small class="num">${esc(typeof e.sub === 'function' ? e.sub() : e.sub)}</small></li>`).join('');
     q.setAttribute('aria-expanded', achados.length > 0);
   }
   function escolhe(j) { const e = achados[j]; if (!e) return; abre(e.t, e.i, true); ul.innerHTML = ''; q.blur(); }
@@ -697,8 +750,7 @@
   q.addEventListener('blur', () => setTimeout(() => { ul.innerHTML = ''; }, 150));
 
   /* ---------- operação do sistema (séries mensais do SIN) ---------- */
-  const SUBN = { SIN: 'SIN', SE: 'Sudeste/C.-Oeste', S: 'Sul', NE: 'Nordeste', N: 'Norte' };
-  const JANS = [['tudo', 'desde 2000'], [10, '10 anos'], [3, '3 anos']];
+  const SUBS = ['SIN', 'SE', 'S', 'NE', 'N'], JANS = ['tudo', 10, 3];
   let subSel = 'SIN', janSel = 10;
   let M = [];
   function grafico({ series, tipo = 'linha', max, min = 0, unid, fmtv = v => fmt(v, 0), ref, i0 }) {
@@ -730,11 +782,11 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unid}">${marcas}${corpo}${r}${anos}</svg>`;
   }
   const ultimo = v => { for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return [v[i], M[i]]; return [null, null]; };
-  const mesBr = m => m ? new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }) : '';
+  const mesBr = m => m ? new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }) : '';
   function montaSistema() {
     const d = SIN.sub[subSel];
     const i0 = janSel === 'tudo' ? 0 : Math.max(0, M.length - janSel * 12);
-    const F = [['hid', 'Hidráulica', '--f-uhe'], ['ter', 'Térmica', '--f-gas'], ['eol', 'Eólica', '--f-eol'], ['sol', 'Solar', '--f-ufv']];
+    const F = [['hid', '--f-uhe'], ['ter', '--f-gas'], ['eol', '--f-eol'], ['sol', '--f-ufv']].map(([k, c]) => [k, t('fonteSis')[k], c]);
     const [cg, mc] = ultimo(d.carga);
     const taxa = (f) => d[f + '_gwh'].map((g, i) => g == null || d[f + '_cortado'][i] == null || g + d[f + '_cortado'][i] < 1 ? null : 100 * d[f + '_cortado'][i] / (g + d[f + '_cortado'][i]));
     const te = taxa('eol'), ts = taxa('sol');
@@ -742,29 +794,29 @@
     const cort12 = ['eol', 'sol'].map(f => { const c = doze(d[f + '_cortado']), g = doze(d[f + '_gwh']); return c == null || !g ? null : 100 * c / (c + g); });
     const [ea, me] = ultimo(d.ear), [cm, mm] = ultimo(d.cmo);
     const blocos = [
-      `<figure><figcaption><span>Geração por fonte e carga · MWmed</span><b>carga ${fmt(cg)} em ${mesBr(mc)}</b></figcaption>
+      `<figure><figcaption><span>${t('g1')}</span><b>${t('cargaEm', fmt(cg), mesBr(mc))}</b></figcaption>
         ${grafico({ series: [...F.map(([k, , c]) => ({ v: d[k], cor: `var(${c})` })), { v: d.carga, cor: 'var(--ink)', linha: true }], tipo: 'pilha', unid: 'MWmed', i0 })}
-        <div class="chaves">${F.map(([, r, c]) => `<span><i style="background:var(${c})"></i>${r}</span>`).join('')}<span><i style="background:var(--ink);height:2px"></i>carga</span>${subSel !== 'SIN' ? '<span>(diferença = intercâmbio com outros subsistemas)</span>' : ''}</div></figure>`,
-      `<figure><figcaption><span>Reservatórios · energia armazenada, % do máximo</span><b>${fmt(ea, 1)}% em ${mesBr(me)}</b></figcaption>
+        <div class="chaves">${F.map(([, r, c]) => `<span><i style="background:var(${c})"></i>${r}</span>`).join('')}<span><i style="background:var(--ink);height:2px"></i>${t('carga')}</span>${subSel !== 'SIN' ? `<span>${t('difInter')}</span>` : ''}</div></figure>`,
+      `<figure><figcaption><span>${t('g2')}</span><b>${t('em', fmt(ea, 1) + '%', mesBr(me))}</b></figcaption>
         ${grafico({ series: [{ v: d.ear, cor: 'var(--f-uhe)' }], max: 100, unid: '%', fmtv: v => fmt(v, 0) + '%', i0 })}</figure>`,
-      subSel === 'SIN' ? `<figure><figcaption><span>Custo marginal de operação · R$/MWh</span></figcaption>
+      subSel === 'SIN' ? `<figure><figcaption><span>${t('g3')}</span></figcaption>
         ${grafico({ series: ['SE', 'S', 'NE', 'N'].map((k, j) => ({ v: SIN.sub[k].cmo, cor: ['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j] })), unid: 'R$/MWh', i0 })}
-        <div class="chaves">${['SE/CO', 'Sul', 'Nordeste', 'Norte'].map((r, j) => `<span><i style="background:${['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j]}"></i>${r}</span>`).join('')}<span>(o SIN não tem CMO próprio; média das semanas)</span></div></figure>`
-        : `<figure><figcaption><span>Custo marginal de operação · R$/MWh</span><b>${fmt(cm, 0)} em ${mesBr(mm)}</b></figcaption>
+        <div class="chaves">${t('cmoSub').map((r, j) => `<span><i style="background:${['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j]}"></i>${r}</span>`).join('')}<span>${t('cmoNota')}</span></div></figure>`
+        : `<figure><figcaption><span>${t('g3')}</span><b>${t('em', fmt(cm, 0), mesBr(mm))}</b></figcaption>
         ${grafico({ series: [{ v: d.cmo, cor: 'var(--accent)' }], unid: 'R$/MWh', i0 })}</figure>`,
-      `<figure><figcaption><span>Corte por ordem do ONS · % da geração possível</span><b>12 meses: eólica ${fmt(cort12[0], 0)}%, solar ${fmt(cort12[1], 0)}%</b></figcaption>
+      `<figure><figcaption><span>${t('g4')}</span><b>${t('corte12', fmt(cort12[0], 0), fmt(cort12[1], 0))}</b></figcaption>
         ${grafico({ series: [{ v: te, cor: 'var(--f-eol)' }, { v: ts, cor: 'var(--f-ufv)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
-        <div class="chaves"><span><i style="background:var(--f-eol)"></i>eólica (desde out/2021)</span><span><i style="background:var(--f-ufv)"></i>solar (desde 2024)</span></div></figure>`,
+        <div class="chaves"><span><i style="background:var(--f-eol)"></i>${t('eolDesde')}</span><span><i style="background:var(--f-ufv)"></i>${t('solDesde')}</span></div></figure>`,
     ];
     if (subSel === 'SIN') {
       const P = Object.keys(SIN.pais), cores = ['var(--f-uhe)', 'var(--f-eol)', 'var(--f-gas)'];
-      blocos.push(`<figure><figcaption><span>Intercâmbio internacional · MWmed (+ exporta, − importa)</span></figcaption>
+      blocos.push(`<figure><figcaption><span>${t('g5')}</span></figcaption>
         ${grafico({ series: P.map((p, j) => ({ v: SIN.pais[p], cor: cores[j % 3] })), unid: 'MWmed', i0: Math.max(i0, M.findIndex((_, i) => P.some(p => SIN.pais[p][i] != null))) })}
-        <div class="chaves">${P.map((p, j) => `<span><i style="background:${cores[j % 3]}"></i>${esc(p)}</span>`).join('')}<span>(Itaipu não entra: a metade paraguaia chega como geração)</span></div></figure>`);
+        <div class="chaves">${P.map((p, j) => `<span><i style="background:${cores[j % 3]}"></i>${esc(t('pais')[p] || p)}</span>`).join('')}<span>${t('itaipu')}</span></div></figure>`);
     }
     $('#graficos').innerHTML = blocos.join('');
-    $('#abasSub').innerHTML = Object.entries(SUBN).map(([k, r]) => `<button type="button" data-s="${k}" aria-pressed="${k === subSel}">${r}</button>`).join('');
-    $('#abasJan').innerHTML = JANS.map(([k, r]) => `<button type="button" data-j="${k}" aria-pressed="${k === janSel}">${r}</button>`).join('');
+    $('#abasSub').innerHTML = SUBS.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === subSel}">${t('subn')[k]}</button>`).join('');
+    $('#abasJan').innerHTML = JANS.map(k => `<button type="button" data-j="${k}" aria-pressed="${k === janSel}">${t('jan')[k]}</button>`).join('');
   }
   $('#abasSub').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { subSel = b.dataset.s; montaSistema(); } });
   $('#abasJan').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { janSel = b.dataset.j === 'tudo' ? 'tudo' : +b.dataset.j; montaSistema(); } });
@@ -777,6 +829,19 @@
   $('#btSistema').addEventListener('click', () => sistema(!$('#sistema').classList.contains('aberto')));
   $('#fecharSis').addEventListener('click', () => sistema(false));
   if (/[?&]sistema=1/.test(location.search)) sistema(true);
+
+  /* ---------- idioma ---------- */
+  function trocaLingua(nova) {
+    if (nova === L) return;
+    L = nova; LOC = L === 'pt' ? 'pt-BR' : 'en-US';
+    try { localStorage.setItem('electra-lingua', L); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', L); history.replaceState(null, '', u); } catch (e) {}
+    traduzEstatico(); aplicaTema(); preencheTotais(); montaFontes(); montaTensoes();
+    if (atual) abre(atual.tipo, atual.i, false);
+    if ($('#sistema').classList.contains('aberto')) montaSistema();
+    if (q.value) sugere();
+  }
+  $('#linguas').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) trocaLingua(b.dataset.l); });
 
   /* ---------- celular: o painel lateral vira folha de baixo ---------- */
   function recolhe(sim) {

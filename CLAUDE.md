@@ -13,10 +13,29 @@ subestações, obras planejadas, geração distribuída), irmão do `../rios-do-
 `-readonly`, já com `LOAD spatial` e `geometry_always_xy = true`) e escrevem JSON
 intermediário (gitignored). `monta_pagina.py` troca os marcadores `/*__X__*/` de
 `pipeline/template.html` e escreve `../index.html`. **Edite o template, nunca o `index.html`.**
-Cada script imprime as contagens de conferência; compare com `tasks/plataforma.md`
+Cada script imprime as contagens de conferência; compare com `tasks/done/plataforma-v1.md`
 (seção "v1"), que tem os números medidos.
 
 Português em nomes, comentários e commits (`type: descrição em minúscula`).
+
+## Build, idioma e celular
+
+- `bun run build` (`scripts/build.js`, molde do `../cantography`) minifica o `index.html` para
+  `dist/` — tira os blobs base64 antes do minificador e os devolve intactos —, minifica o
+  `sw.js` com o cache nomeado pelo commit e copia ícones, manifest e `og.jpg`. O workflow do
+  Pages publica o `dist/`. O `index.html` da raiz continua sendo o produto versionado.
+- Os blobs são comprimidos com zopfli no `monta_pagina.py` (cai para gzip -9 sem o módulo).
+- Só usinas, rede e contorno descomprimem antes do primeiro quadro; série por usina, GD e SIN
+  abrem sob demanda (`precisaGer/precisaGd/precisaSin`) ou no ocioso depois do mapa pronto.
+- **Todo texto de interface mora em `pipeline/i18n.js`** (PT e EN; chave ausente no EN cai no
+  PT). Marcação estática usa `data-t` (texto), `data-tp` (placeholder) e `data-ta`
+  (aria-label); JS usa `t('chave', …)`. Número e data seguem `LOC` (`pt-BR`/`en-US`). Padrão:
+  inglês; `?lang=pt` ou a escolha guardada (`electra-lingua`) trocam. Texto novo sem as duas
+  línguas é bug. Nome vindo da fonte (usina, município, dono) não se traduz; combustível do
+  SIGA sim (`COMB_EN`).
+- Celular (≤ 720 px): o painel lateral, a ficha e o painel do sistema viram folhas de baixo
+  com área segura, `dvh`/`--vvh` e campo de 16 px; toque com alvo de 14 px e sem dica.
+- `og.jpg` sai do chromium embutido do Playwright a 1200 × 630 (nunca o Chrome instalado).
 
 ## Armadilhas
 

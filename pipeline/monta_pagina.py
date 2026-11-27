@@ -30,6 +30,7 @@ def embutir(nome):
 tpl = (S / "template.html").read_text()
 trocas = {
     "/*__FONTE__*/": (S / "fonte_mono.txt").read_text().strip(),
+    "/*__I18N__*/": (S / "i18n.js").read_text(),
     "/*__MAPLIBRE__*/": embutir("vendor/maplibre-gl-4.7.1.js"),
     "/*__MAPLIBRECSS__*/": embutir("vendor/maplibre-gl-4.7.1.css"),
     "/*__UF__*/": embutir("uf.json"),

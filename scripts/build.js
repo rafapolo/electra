@@ -53,7 +53,7 @@ const sw = readFileSync(join(ROOT, "sw.js"), "utf-8").replace(/^const V = '[^']*
 if (!sw.includes(`electra-${sha}`)) throw new Error("sw.js: nome do cache não encontrado");
 writeFileSync(join(DIST, "sw.js"), (await terser(sw, { toplevel: true, compress: { passes: 2 }, mangle: true, format: { comments: false } })).code);
 
-for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png", "manifest.webmanifest"]) {
+for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png", "manifest.webmanifest", "og.jpg"]) {
     if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(DIST, f));
 }
 

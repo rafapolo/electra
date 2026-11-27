@@ -1,10 +1,25 @@
-# Electra — a energia elétrica do Brasil
+# Electra — Brazil’s electricity, mapped
+
+**[rafapolo.github.io/electra](https://rafapolo.github.io/electra/)** · English by default, Portuguese with
+[`?lang=pt`](https://rafapolo.github.io/electra/?lang=pt) or the PT/EN switch.
+
+![Electra](og.jpg)
+
+Where Brazil’s power comes from, where it flows and where it arrives: 6,792 power plants in
+operation (220.9 GW) by source and capacity, 2,243 transmission-line routes, 907 substations,
+planned projects, rooftop solar in 5,561 municipalities, monthly generation per plant since
+2000 and the operation of the interconnected grid (load, generation by source, reservoirs,
+marginal cost, wind and solar curtailment, international exchange). Open data from ANEEL, ONS,
+EPE and IBGE. One self-contained HTML file.
+
+---
+
+## Electra — a energia elétrica do Brasil (pt-BR)
 
 Mapa interativo do sistema elétrico brasileiro: **de onde vem a energia, por onde ela passa e
-onde ela chega**. Irmão do [`../rios-do-brasil`](../rios-do-brasil): página HTML autocontida,
-dados embutidos, abre por `file://`.
+onde ela chega**. Uma página HTML autocontida, com os dados embutidos.
 
-**Estado: v1 no ar localmente** (2026-11-27): `index.html`, 1,5 MB, abre por `file://`.
+**Estado: v1 no ar** (2026-11-27) em https://rafapolo.github.io/electra/; `index.html`, 1,4 MB.
 Mapa com 6.792 usinas em operação (220,9 GW) por fonte e potência, 2.243 traçados de linhas de
 transmissão (1.805 casados ao cadastro do ONS, que dão traçado a 96% das 1.875 linhas ativas dele), 907 subestações, as obras planejadas da EPE e a geração
 distribuída de 5.561 municípios. A ficha da usina traz a geração mensal verificada pelo ONS
@@ -20,27 +35,14 @@ município e fonte, sem nome; usina ≤ 100 kW em nome de pessoa física sai sem
 cd pipeline
 python3 baixa_base.py && python3 baixa_usinas.py && python3 baixa_rede.py
 python3 baixa_geracao.py && python3 baixa_gd.py && python3 baixa_sin.py   # ~1 min, agregado no beelink
-python3 monta_pagina.py                              # escreve ../index.html
+python3 monta_pagina.py                              # escreve ../index.html (zopfli se houver)
+cd .. && bun install && bun run build                # dist/: HTML, CSS e JS minificados, sw.js, ícones, og.jpg
 ```
 
-## O que vai ter (o plano inteiro; a v1 cobre a primeira parte)
+Publicação: `.github/workflows/deploy.yml` roda o `bun run build` a cada push em `main` e
+sobe o `dist/` para o GitHub Pages (molde do `../cantography`). O service worker guarda a
+página com o nome do commit, então cada deploy é baixado uma vez. Idioma padrão: inglês;
+`?lang=pt` ou o seletor PT/EN trocam tudo ao vivo (`pipeline/i18n.js`).
 
-- **22.829 usinas** em operação (220,8 GW) por fonte e potência, e **4,69 milhões** de
-  instalações de geração distribuída (54,4 GW) agregadas por município e prefixo de CEP
-- **1.875 linhas de transmissão** da rede básica (196.932 km), **909 subestações** e
-  **1.834 transformadores** (471 GVA), mais as obras planejadas
-- Séries do ONS: geração horária por usina desde 2000, carga, reservatórios, custo marginal,
-  corte de eólica e solar, intercâmbio internacional
-- Distribuição: DEC/FEC de 15.050 conjuntos, tarifas de 116 distribuidoras, Luz para Todos
-
-## Os dados moram em `../rodado`
-
-Como no rios-do-brasil, este repo não guarda dados: tudo vem do data lake de Parquet no
-`beelink`, gerenciado por `../rodado`, por SQL no DuckDB remoto (sempre `-readonly`).
-
-## Tarefas
-
-- [`tasks/plataforma.md`](tasks/plataforma.md) — o plano: contagens de cada entidade,
-  cobertura de geolocalização medida, o que falta coletar e os passos
-- [`tasks/etl-datasets.md`](tasks/etl-datasets.md) — todos os datasets ligados direta e
-  indiretamente à energia: o que já está no lake e o que falta raspar
+Ainda não estão no mapa: a distribuição (DEC/FEC dos conjuntos elétricos, tarifas das
+distribuidoras, Luz para Todos, consumo por município) e a rede de distribuição (BDGD).

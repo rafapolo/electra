@@ -1,6 +1,8 @@
 # Plataforma da energia elétrica do Brasil — Electra (irmã do rios-do-brasil)
 
-Aberto em 2026-11-27, a pedido. **v1 construída no mesmo dia** (`index.html`, 1,5 MB, já com as séries do SIN; ver
+Aberto em 2026-11-27, a pedido. **Fechado em 2026-11-27 com a v1 no ar** (https://rafapolo.github.io/electra/);
+os itens ainda abertos abaixo passaram para `../proximas-camadas.md` e `../etl-datasets.md`.
+**v1 construída no mesmo dia** (`index.html`, 1,5 MB, já com as séries do SIN; ver
 "v1 — feito em 2026-11-27" abaixo); o resto do plano segue aberto. As contagens abaixo
 foram medidas no beelink em 2026-11-27 (`_rodado_metadata` + `count(*)`, `-readonly`).
 

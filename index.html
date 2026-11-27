@@ -222,36 +222,30 @@
   .maplibregl-ctrl-attrib { display: none; }
 
   #alca { display: none; }
-  /* canto de cima: tour e idioma juntos */
-  #canto { position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 8; display: flex; gap: 8px; align-items: center; }
-  body.em-tour #canto, body.em-tour #btNotas, body.em-tour #notas { display: none !important; }
-  #linguas { display: flex;
-    border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: var(--vidro); box-shadow: var(--sombra);
+  /* canto de cima: uma barra só, na ordem de uso (tour, sobre, som, idioma), todos da mesma altura e no mesmo vidro */
+  #canto { --ctl: 30px; position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 8;
+    display: flex; gap: 6px; align-items: center; }
+  #canto > * { height: var(--ctl); box-sizing: border-box; border-radius: 999px; box-shadow: var(--sombra);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  #linguas button { border: 0; background: none; padding: 3px 9px; font: 600 11px/1.2 var(--mono); cursor: pointer; color: var(--ink-3); }
+  body.em-tour #canto, body.em-tour #notas { display: none !important; }
+  #linguas { display: flex; border: 1px solid var(--rule); overflow: hidden; background: var(--vidro); }
+  #linguas button { border: 0; background: none; padding: 0 10px; font: 600 11px/1 var(--mono); cursor: pointer; color: var(--ink-3); }
   #linguas button[aria-pressed="true"] { background: var(--ink); color: var(--fundo); }
 
-  #btTour { border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); box-shadow: var(--sombra);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border-radius: 999px; padding: 4px 12px; font: 600 11px/1.2 var(--mono); cursor: pointer; }
+  #btTour { border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); padding: 0 12px; font: 600 11px/1 var(--mono); cursor: pointer; }
   #btTour:hover, #btTour:focus-visible { background: var(--accent); color: var(--fundo); outline: none; }
-  #btSom { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
-    border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); box-shadow: var(--sombra);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #btSom { width: var(--ctl); padding: 0; display: grid; place-items: center; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); }
   #btSom[hidden] { display: none; }
   #btSom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #btSom .corta, #btSom.mudo .onda { display: none; }
   #btSom.mudo .corta { display: inline; }
   #btSom.mudo { border-color: var(--rule); color: var(--ink-3); }
   #btSom:hover, #btSom:focus-visible { background: var(--accent); color: var(--fundo); border-color: var(--accent); outline: none; }
-  /* notas e fontes: botão no canto de baixo, painel acima dele; o zoom sobe para dar lugar */
-  #btNotas { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5;
-    border: 1px solid var(--rule); background: var(--vidro); color: var(--ink-2); box-shadow: var(--sombra); border-radius: 999px;
-    padding: 5px 12px; font: 12px/1.2 var(--sans); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  /* sobre (notas e fontes): botão na barra de cima, painel logo abaixo dela */
+  #btNotas { border: 1px solid var(--rule); background: var(--vidro); color: var(--ink-2); padding: 0 12px; font: 600 11px/1 var(--mono); cursor: pointer; }
   #btNotas:hover, #btNotas:focus-visible, #btNotas[aria-expanded="true"] { color: var(--ink); border-color: var(--accent); outline: none; }
-  /* o CSS da MapLibre entra depois deste: o #mapa dá a especificidade que vence */
-  #mapa .maplibregl-ctrl-bottom-right { bottom: 46px; }
-  #notas { right: max(16px, env(safe-area-inset-right)); bottom: 58px; width: 380px; max-height: calc(100% - 140px); overflow: auto; padding: 16px; display: none; z-index: 7; }
+  #notas { right: max(16px, env(safe-area-inset-right)); top: calc(max(16px, env(safe-area-inset-top)) + 40px); width: 380px; max-height: calc(100% - 140px); overflow: auto; padding: 16px; display: none; z-index: 7; }
   #notas.aberto { display: block; }
   #notas h3 { margin: 0 28px 4px 0; font-size: 16px; }
   #notas h4 { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 14px 0 4px; }
@@ -328,10 +322,8 @@
     #lado.recolhido { max-height: calc(150px + env(safe-area-inset-bottom)); overflow: hidden; }
     #lado.recolhido > :not(#alca):not(h1):not(#busca):not(.sub) { visibility: hidden; }
     #lado.recolhido .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
-    #canto { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
-    #btTour { padding: 7px 12px; font-size: 12px; }
-    #btSom { width: 34px; height: 34px; }
-    #btNotas { top: calc(56px + env(safe-area-inset-top)); bottom: auto; right: calc(10px + env(safe-area-inset-right)); padding: 7px 12px; }
+    #canto { --ctl: 36px; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
+    #btTour, #btNotas, #linguas button { font-size: 12px; }
     #notas { max-height: min(75dvh, calc(var(--vvh, 100dvh) - 60px)); padding-top: 16px; z-index: 9; }
     #tour .baixo { grid-template-columns: 1fr; min-height: 0; padding-top: 14px; }
     #tour-frase { font-size: 17px; }
@@ -339,7 +331,7 @@
     .tour-ctrl button { flex: 1; height: 40px; }
     body.em-tour #sistema.aberto { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(100% - 100dvh + 230px);
       max-height: 40dvh; border-radius: 12px; padding-bottom: 12px; }
-    #linguas button { padding: 7px 11px; font-size: 12px; }
+    #linguas button { padding: 0 11px; }
     #alca { display: flex; justify-content: center; width: 100%; height: 22px; padding: 0; margin: 0 0 2px; border: 0; background: none; cursor: grab; touch-action: none; }
     #alca span { width: 40px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .5; margin-top: 8px; }
     h1 { font-size: 16px; }
@@ -372,10 +364,10 @@
 
 <div id="canto">
   <button type="button" id="btTour" data-ta="tourBtRot" aria-label="Tour de 2 minutos"><span data-t="tourBt">▶ Tour</span></button>
+  <button type="button" id="btNotas" aria-expanded="false" aria-controls="notas" data-t="sobreBt">Sobre</button>
   <button type="button" id="btSom" class="mudo" data-ta="somBt" aria-label="Som do mapa (M)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR">PT</button><button type="button" data-l="en" lang="en">EN</button></div>
 </div>
-<button type="button" id="btNotas" aria-expanded="false" aria-controls="notas"><span aria-hidden="true">ⓘ</span> <span data-t="notasH">Notas e fontes</span></button>
 
 <aside id="lado" class="painel" data-ta="lado" aria-label="Camadas e legenda">
   <button type="button" id="alca" aria-expanded="true" aria-controls="lado" data-ta="alca" aria-label="Mostrar ou esconder camadas e legenda"><span></span></button>
@@ -409,7 +401,7 @@
 
 <aside id="notas" class="painel" data-ta="notasH" aria-label="Notas e fontes">
   <button id="fecharNotas" type="button" data-ta="fechar" aria-label="Fechar">×</button>
-  <h3 data-t="notasH">Notas e fontes</h3>
+  <h3 data-t="notasH">Sobre o Electra</h3>
   <h4 data-t="notasComoLer">Como ler o mapa</h4>
   <p class="nota" data-t="fontesNota"></p>
   <p class="nota" id="nInd"></p>
@@ -422,6 +414,9 @@
     <li><a href="https://dados.ons.org.br/" rel="noopener" target="_blank">ONS</a> — <span data-t="fOns"></span></li>
     <li><a href="https://gisepeprd2.epe.gov.br/WebMapEPE/" rel="noopener" target="_blank">EPE</a> — <span data-t="fEpe"></span></li>
     <li><a href="https://www.ibge.gov.br/geociencias/" rel="noopener" target="_blank">IBGE</a> — <span data-t="fIbge"></span></li>
+    <li><a href="https://dadosabertos.ccee.org.br/" rel="noopener" target="_blank">CCEE</a> — <span data-t="fCcee"></span></li>
+    <li><a href="https://seeg.eco.br/" rel="noopener" target="_blank">SEEG</a> — <span data-t="fSeeg"></span></li>
+    <li><a href="https://dadosabertos.bcb.gov.br/" rel="noopener" target="_blank">Banco Central</a> — <span data-t="fBcb"></span></li>
   </ul>
   <p class="nota" id="retratos"></p>
   <p class="nota"><span data-t="notaCodigo"></span> <a href="https://github.com/rafapolo/electra" rel="noopener" target="_blank">github.com/rafapolo/electra</a> · MapLibre GL (BSD-3)</p>
@@ -808,12 +803,13 @@ const I18N = {
     busca: 'Buscar usina, subestação ou município',
     buscaRot: 'Buscar',
     camadas: 'Camadas',
-    notasH: 'Notas e fontes',
+    notasH: 'Sobre o Electra', sobreBt: 'Sobre',
     notasComoLer: 'Como ler o mapa', notasFontes: 'Fontes',
     notaAprox: n => `${n} usinas sem coordenada válida no SIGA aparecem na sede do município, marcadas na ficha como posição aproximada.`,
     notaPriv: 'Nada por pessoa: a geração distribuída vai somada por município, os sistemas individuais sem nome, e usina de até 100 kW em nome de pessoa física sai sem o proprietário.',
     fAneel: 'usinas (SIGA), geração distribuída, cadastro de agentes', fOns: 'rede básica, geração por usina, carga, reservatórios, custo marginal, corte, intercâmbio',
     fEpe: 'traçado das linhas, subestações e obras planejadas', fIbge: 'contorno dos estados e sedes municipais',
+    fCcee: 'preço de curto prazo (PLD), mercado livre, garantia física, CVU, leilões e CCC', fSeeg: 'emissões da geração elétrica', fBcb: 'dólar PTAX (preços em US$ no inglês)',
     notaCodigo: 'Código e método:',
     lUsinas: 'Usinas em operação',
     lLt: 'Linhas de transmissão (traçados)',
@@ -914,12 +910,13 @@ const I18N = {
     busca: 'Search a plant, substation or municipality',
     buscaRot: 'Search',
     camadas: 'Layers',
-    notasH: 'Notes and sources',
+    notasH: 'About Electra', sobreBt: 'About',
     notasComoLer: 'How to read the map', notasFontes: 'Sources',
     notaAprox: n => `${n} plants with no valid coordinate in SIGA are placed at their municipal seat, flagged as approximate in their card.`,
     notaPriv: 'Nothing per person: distributed generation is summed by municipality, individual systems carry no names, and plants of up to 100 kW owned by private individuals show no owner.',
     fAneel: 'power plants (SIGA), distributed generation, agent register', fOns: 'main grid, generation by plant, load, reservoirs, marginal cost, curtailment, exchange',
     fEpe: 'line routes, substations and planned projects', fIbge: 'state boundaries and municipal seats',
+    fCcee: 'spot price (PLD), free market, physical guarantee, CVU, auctions and CCC', fSeeg: 'emissions from power generation', fBcb: 'PTAX dollar rate (US$ prices in English)',
     notaCodigo: 'Code and method:',
     lUsinas: 'Plants in operation',
     lLt: 'Transmission lines (routes)',

@@ -124,3 +124,20 @@ def test_sugestoes_da_busca_opacas(navegador, url, tela):
         assert fundo.startswith("rgb(") or fundo.endswith(", 1)"), f"lista de sugestões translúcida: {fundo}"
     finally:
         pg.close()
+
+
+@pytest.mark.parametrize("tela", TELAS)
+def test_barra_de_cima_alinhada(navegador, url, tela):
+    """Tour, About, sound and language: one row, same height, inside the screen."""
+    pg, _ = abre(navegador, url, tela)
+    try:
+        rs = pg.evaluate("""[...document.querySelectorAll('#canto > *')].filter(e => getComputedStyle(e).display !== 'none')
+          .map(e => { const r = e.getBoundingClientRect(); return { id: e.id, l: r.left, r: r.right, t: r.top, h: r.height }; })""")
+        ids = [r["id"] for r in rs]
+        assert ids[:2] == ["btTour", "btNotas"] and ids[-1] == "linguas", ids
+        assert len({round(r["h"]) for r in rs}) == 1, f"alturas diferentes: {rs}"
+        assert len({round(r["t"]) for r in rs}) == 1, f"fora da mesma linha: {rs}"
+        w = pg.evaluate("innerWidth")
+        assert rs[0]["l"] >= 0 and rs[-1]["r"] <= w, rs
+    finally:
+        pg.close()

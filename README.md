@@ -1,4 +1,4 @@
-# Electra — Brazil’s electricity, mapped
+# Electra — Brazil’s power system, mapped
 
 **[rafapolo.github.io/electra](https://rafapolo.github.io/electra/)** · English by default, Portuguese with
 [`?lang=pt`](https://rafapolo.github.io/electra/?lang=pt) or the PT/EN switch.

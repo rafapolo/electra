@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Electra — Brazil’s electricity</title>
+<title>Electra — Brazil’s power system</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2314181f%22/%3E%3Cpath%20d%3D%22M18%204%208%2018h7l-2%2010%2011-15h-7z%22%20fill%3D%22%23f5b301%22/%3E%3C/svg%3E">
 <meta name="description" content="A map of Brazil’s power system: 6,792 plants in operation (220.9 GW), the transmission grid with the route of every line, substations, planned projects, rooftop solar in every municipality and 26 years of grid operation.">
 <link rel="canonical" href="https://rafapolo.github.io/electra/">
@@ -13,14 +13,14 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:url" content="https://rafapolo.github.io/electra/">
-<meta property="og:title" content="Electra — Brazil’s electricity, mapped">
+<meta property="og:title" content="Electra — Brazil’s power system, mapped">
 <meta property="og:description" content="Where Brazil’s power comes from, where it flows and where it arrives: 6,792 plants, 2,243 transmission lines, 907 substations, rooftop solar in 5,561 municipalities and monthly grid operation since 2000. In English and Portuguese.">
 <meta property="og:image" content="https://rafapolo.github.io/electra/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Map of Brazil with power plants as circles sized by capacity, coloured by source, over the violet web of high-voltage transmission lines">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Electra — Brazil’s electricity, mapped">
+<meta name="twitter:title" content="Electra — Brazil’s power system, mapped">
 <meta name="twitter:description" content="6,792 power plants, 2,243 transmission lines, 907 substations, rooftop solar in every municipality and grid operation since 2000.">
 <meta name="twitter:image" content="https://rafapolo.github.io/electra/og.jpg">
 <meta name="twitter:image:alt" content="Map of Brazil with power plants as circles sized by capacity, coloured by source, over the violet web of high-voltage transmission lines">
@@ -268,6 +268,14 @@
   .tour-trilho > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #f5b301; border-radius: 2px; }
   #tour-marcas i { position: absolute; top: -2px; width: 1px; height: 7px; background: #000; opacity: .9; }
   .tour-ctrl #tour-som.mudo { text-decoration: line-through; color: #777; }
+  #tour-inicio { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0,0,0,.62); backdrop-filter: blur(2px); }
+  #tour-inicio[hidden] { display: none; }
+  #tour-inicio .caixa { text-align: center; padding: 24px; max-width: 520px; }
+  #tour-inicio .marca { font: 600 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #f5b301; margin-bottom: 14px; }
+  #tour-inicio h2 { margin: 0 0 22px; color: #fff; font-size: clamp(20px, 3vw, 30px); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+  #tour-comeca { background: #f5b301; color: #111; border: 0; border-radius: 999px; padding: 14px 26px; font: 700 16px/1 var(--mono); cursor: pointer; }
+  #tour-comeca:hover, #tour-comeca:focus-visible { outline: 3px solid rgba(245,179,1,.4); outline-offset: 3px; }
+  #tour-explora { display: block; margin: 16px auto 0; background: none; border: 0; color: #bbb; font: 13px/1 var(--mono); cursor: pointer; text-decoration: underline; }
   #tour-som-aviso { border: 1px solid #f5b301; background: none; color: #f5b301; border-radius: 999px; padding: 5px 12px; font: 600 12px/1 var(--mono); cursor: pointer; }
   .tour-lugar { display: grid; place-items: center; pointer-events: none; }
   .tour-lugar i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f5b301; box-shadow: 0 0 0 4px rgba(245,179,1,.18); animation: pulsa 2.2s ease-out infinite; }
@@ -398,6 +406,11 @@
   <p class="nota" data-t="sisNota"></p>
 </section>
 <div id="dica" class="painel"></div>
+<div id="tour-inicio" hidden role="dialog" aria-modal="true" aria-labelledby="tour-inicio-t">
+  <div class="caixa"><div class="marca">⚡ Electra</div>
+    <h2 id="tour-inicio-t" data-t="tourInicio">A energia elétrica do Brasil em 2 minutos</h2>
+    <button type="button" id="tour-comeca" data-t="tourComeca">▶ Começar o tour · com som</button>
+    <button type="button" id="tour-explora" data-t="tourExplora">ou explorar o mapa</button></div></div>
 <div id="tour" hidden role="dialog" aria-modal="false" data-ta="tourBtRot" aria-label="Tour">
   <div class="faixa cima"><span class="tour-marca">⚡ Electra</span>
     <button type="button" id="tour-som-aviso" hidden data-t="tourSomAviso">♪ Toque para ligar o som</button></div>
@@ -578,6 +591,11 @@
     'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.35, 'atmosphere-blend': 0 });
 
   // raio ∝ √potência, com teto de 60 px: de perto, Belo Monte cobriria a tela
+  // anel da seleção: o mesmo raio do círculo escolhido (k e mw vêm na feição) mais uma folga, para contornar o círculo inteiro
+  const raioSel = ['interpolate', ['exponential', 2], ['zoom'],
+    3, ['+', 3, ['min', 60, ['max', 1.2, ['*', ['*', 0.55, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]],
+    6, ['+', 3, ['min', 60, ['max', 2, ['*', ['*', 1.1, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]],
+    10, ['+', 3, ['min', 60, ['max', 5, ['*', ['*', 3.5, ['get', 'k']], ['sqrt', ['get', 'mw']]]]]]];
   const raioMW = (k, campo = 'mw') => ['interpolate', ['exponential', 2], ['zoom'],
     3, ['min', 60, ['max', 1.2, ['*', k * 0.55, ['sqrt', ['get', campo]]]]],
     6, ['min', 60, ['max', 2, ['*', k * 1.1, ['sqrt', ['get', campo]]]]],
@@ -633,7 +651,7 @@
       'circle-radius': raioMW(0.42), 'circle-color': corClasse(), 'circle-opacity': 0.85,
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 3, 0, 6, 0.5, 10, 1], 'circle-stroke-color': cor('--terra') } });
     map.addLayer({ id: 'sel', type: 'circle', source: 'sel', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-pitch-alignment': 'map',
-      'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': cor('--ink') } });
+      'circle-radius': raioSel, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': cor('--ink') } });
     $('#carregando').remove();
     leHash();
     // o resto descomprime no ocioso, para o primeiro clique já achar tudo pronto
@@ -683,7 +701,16 @@
   /* ---------- fichas ---------- */
   let atual = null;
   const fonteSel = { type: 'FeatureCollection', features: [] };
-  function marca(geom) { fonteSel.features = geom ? [{ type: 'Feature', geometry: geom, properties: {} }] : []; map.getSource('sel')?.setData(fonteSel); }
+  // tamanho do círculo marcado: k é o multiplicador do raioMW da camada (usinas crescem no tour)
+  function tamanhoDe(tipo, i) {
+    if (tipo === 'usina') return { mw: U.kw[i] / 1000, k: document.body.classList.contains('em-tour') ? 0.75 : 0.42 };
+    if (tipo === 'gd') return { mw: GD.kw[i] / 1000, k: 0.9 };
+    return { mw: 0, k: 0 };
+  }
+  function marca(geom, tipo, i) {
+    fonteSel.features = geom ? [{ type: 'Feature', geometry: geom, properties: tipo ? tamanhoDe(tipo, i) : { mw: 0, k: 0 } }] : [];
+    map.getSource('sel')?.setData(fonteSel);
+  }
 
   const mesAno = d => d.toLocaleDateString(LOC, { month: 'short', year: 'numeric' });
   function fichaUsina(i) {
@@ -784,7 +811,7 @@
     $('#fichaCorpo').innerHTML = FICHAS[tipo](i);
     f.classList.add('aberta');
     const g = geomDe(tipo, i);
-    marca(g);
+    marca(g, tipo, i);
     if (voa) {
       if (g.type === 'Point') map.flyTo({ center: g.coordinates, zoom: Math.max(map.getZoom(), 8), duration: 900, padding: folga() });
       else {

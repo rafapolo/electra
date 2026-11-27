@@ -231,8 +231,19 @@
   ['mousedown', 'touchstart', 'wheel'].forEach(ev => map.getCanvas().addEventListener(ev, () => { if (TOUR.on && !TOUR.pausa) pausa(); }, { passive: true }));
   // inspeção: a cena voa e para ali, sem relógio nem deriva (para ajustar câmera olhando captura)
   const parada = async i => { await cena(i); clearTimeout(TOUR.timer); TOUR.deriva = null; };
-  window.tourCena = i => { if (!TOUR.on) entraTour().then(() => setTimeout(() => parada(i), 600)); else parada(i); };
+  window.tourCena = i => { elT('tour-inicio').hidden = true; if (!TOUR.on) entraTour().then(() => setTimeout(() => parada(i), 600)); else parada(i); };
   window.tourCamera = () => ({ pitch: map.getPitch(), bearing: map.getBearing(), zoom: map.getZoom(), maxPitch: map.getMaxPitch() });
   window.tourDuracao = () => ROTEIRO.reduce((a, c) => a + durDe(c), 0) * RAPIDO;
   // ?tour, ?tour=, ?tour=1, ?tour=en, ?tour=pt: qualquer um abre o tour (en/pt também escolhem o idioma)
-  if (new URLSearchParams(location.search).has('tour')) map.once('idle', entraTour);
+  // o navegador só toca som depois de um gesto: o link abre uma tela de início e o clique em ▶ começa o tour já com som
+  if (new URLSearchParams(location.search).has('tour')) {
+    const tela = elT('tour-inicio');
+    const fechaTela = () => { tela.hidden = true; };
+    elT('tour-comeca').addEventListener('click', () => { fechaTela(); entraTour(); });
+    elT('tour-explora').addEventListener('click', () => {
+      fechaTela();
+      try { const u = new URL(location.href); u.searchParams.delete('tour'); history.replaceState(null, '', u); } catch (e) {}
+    });
+    tela.addEventListener('keydown', e => { if (e.key === 'Escape') elT('tour-explora').click(); });
+    map.once('idle', () => { tela.hidden = false; elT('tour-comeca').focus({ preventScroll: true }); });
+  }

@@ -30,3 +30,29 @@ está no lake ou vai chegar por lá.
 - [ ] Pedidos de acesso (gerador, distribuidor, consumidor) → subestação: medir casamento por nome.
 - [ ] Interrupções de carga (8.389): achar a subestação no texto; senão por UF.
 - [ ] Pontes com o rios-do-brasil: os 162 reservatórios do SIN e as barragens das UHE.
+
+## Emissões da geração (SEEG × mapa, conferido em 2026-11-27)
+
+`br_seeg_emissoes.municipio` (coleção 14.0), recorte `gas='2'`, `tipo='2'`,
+`atividade_economica='5'` (geração de eletricidade), `emissao_ar5`; a categoria `'10'` é o
+serviço público (o resto do recorte é produção de combustíveis, autoprodução industrial e
+comercial). Ler a gotcha `gas_gtp_e_gwp_repetem_inventario` antes.
+
+- **Ano:** serviço público × geração fóssil das usinas do mapa (série ONS de `geracao.json`,
+  classes GAS/OLEO/CARV/OUT): correlação 0,991 em 2015–2024, fator estável de 0,57 a
+  0,67 t CO₂e/MWh. 2021 (seca) 57,6 Mt / 96,5 TWh; 2022 21,6 Mt / 33,2 TWh; 2024 26,2 Mt / 42,0 TWh.
+  2025 dá 0,57 (coleção talvez preliminar).
+- **Município (2024):** 117 municípios emitem no SEEG; 96 têm usina fóssil no mapa e somam
+  99,8% dos 26,2 Mt (os outros 21: 0,06 Mt). Correlação 0,91 com a geração ONS e 0,56 com a
+  potência. Fatores: Candiota 1,44 (carvão), Capivari de Baixo/Jorge Lacerda 0,95, Manaus 0,56,
+  Santo Antônio dos Lopes 0,53, Macaé/Duque de Caxias/Pecém/Açu 0,34–0,41 (gás).
+- **Diferenças explicadas:** 585 municípios com fóssil no mapa (6,3 GW) sem emissão de serviço
+  público são autoprodução industrial (Barcarena, Volta Redonda, Serra: o SEEG põe em
+  "Industrial") ou térmica parada (Uruguaiana 640 MW e Porto Velho 355 MW com 0 TWh em 2024).
+  Sistemas isolados (Cruzeiro do Sul, 172 kt) emitem no SEEG mas não têm série no ONS.
+
+Usos possíveis, nenhum feito:
+
+- [ ] Ficha da usina: emissão estimada (geração ONS × fator do município pelo SEEG) e t/MWh.
+- [ ] Painel do sistema: série anual de emissões ao lado da geração térmica.
+- [ ] Tour: a seca de 2021 em emissões (33,0 → 57,6 Mt de 2020 para 2021), junto do corte e do risco de preço.

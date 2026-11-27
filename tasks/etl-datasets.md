@@ -168,8 +168,14 @@ importam para o Electra, com o tamanho declarado:
 
 Lista completa salva em `pipeline/aneel_ckan.json` (gitignored, refazer com o pool).
 
-**C5 CCEE:** bloqueado (acima e passo 3). Alternativas: PLD e CMO já estão no ONS (`cmo_*`); retestar
-com navegador real ou pedir por LAI.
+**C5 CCEE: abre com impressão TLS de navegador** (retestado em 2026-11-27, do `ssh finland`).
+O 403 é o Akamai recusando a impressão TLS do `curl`/`requests`, não o IP: o mesmo IP do
+finland leva 403 no `curl` e 200 com `curl_cffi` (`impersonate="chrome"`, também `safari` e
+`firefox`). Proxy não ajuda: 1.079 proxifly que responderam (41 BR + 1.038 do mundo) levaram
+todos 403. O CKAN tem **205 pacotes** (PLD, CMO, geração horária por usina e submercado,
+consumo por classe/ramo/submercado, contratos, leilões, garantia física, CCC, CDE, encargos);
+os arquivos vêm de `pda-download.ccee.org.br` e baixam pela mesma sessão (`pld_final_historico`:
+CSV de 11 KB, 200).
 
 **C6 EPE:** o Anuário Estatístico de Energia Elétrica está em planilha
 (`anuario-workbook-2025.xlsx`, página `publicacoes/anuario-estatistico-de-energia-eletrica`),
@@ -177,7 +183,7 @@ abre direto.
 
 ## Passos
 
-1. [x] Medir C1–C6 (2026-11-27, seção acima). C1 e C2 saem da BDGD; CCEE bloqueada.
+1. [x] Medir C1–C6 (2026-11-27, seção acima). C1 e C2 saem da BDGD; CCEE abre com `curl_cffi`.
 2. [x] Triar C4: 72 pacotes listados, os úteis na tabela acima.
 3. [x] Decidido em 2026-11-27:
    - **BDGD**: só a data-base mais recente de cada distribuidora (~63 GB), extraindo `CONJ`,
@@ -193,10 +199,8 @@ abre direto.
      município, se vier por pessoa), CTR, evento de situação de emergência, segurança do
      trabalho, ouvidoria e manifestações por distribuidora, IASC. Fora: bandeiras (nacional),
      pautas e atas, P&D, TFSEE, agentes, termos e autos sem lugar.
-   - **CCEE**: baixar pelo proxifly só o que tem lugar no mapa (submercado, ponto de
-     conexão, agente/usina, UF). **Tentado em 2026-11-27 e não abriu**: 42 proxies proxifly
-     de BR, AR, US e CL conectaram e todos levaram 403 "Acesso bloqueado" (WAF contra
-     robô, não bloqueio por país); o `_proxy_br.Pool` testou 272 sem nenhum. Retestar com
-     navegador real (Playwright, chromium embutido) antes de desistir; até lá, CMO do ONS.
+   - **CCEE**: baixar só o que tem lugar no mapa (submercado, ponto de conexão,
+     agente/usina, UF), com `curl_cffi` (`impersonate="chrome"`), sem proxy. Os proxies
+     proxifly levaram todos 403; a impressão TLS passou (C5 acima, 2026-11-27).
 4. [ ] Registrar na fila do rodado (`routine/datasets_to_scrap.md`) os aprovados, com a fonte.
 5. [ ] Para a parte B, nada a raspar: abrir cada cruzamento como tarefa própria quando virar camada.

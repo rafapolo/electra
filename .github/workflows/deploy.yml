@@ -26,7 +26,7 @@ jobs:
   publica:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.tentativa.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,5 +46,13 @@ jobs:
         with:
           path: dist
           retention-days: 3
+      # o deploy às vezes não acha o artefato recém-enviado ("No artifacts named github-pages"):
+      # tenta, e se falhar espera 30 s e tenta de novo
+      - id: tentativa
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.tentativa.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.tentativa.outcome == 'failure'
         uses: actions/deploy-pages@v5

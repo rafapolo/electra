@@ -150,7 +150,7 @@
     if (TOUR.on) return;
     await precisaGd(); await precisaSin();
     TOUR.salvo = {
-      cam: { center: map.getCenter(), zoom: map.getZoom() },
+      cam: { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() },
       camadas: Object.fromEntries([...document.querySelectorAll('[data-camada]')].map(cb => [cb.dataset.camada, cb.checked])),
       ligadas: [...ligadas], sistema: $('#sistema').classList.contains('aberto'), subSel, janSel, atual,
     };
@@ -159,12 +159,10 @@
     Som.entra(); marcasBarra(); medeProximidade();
     document.body.classList.add('em-tour');
     elT('tour').hidden = false;
-    map.setMaxPitch(60);
     // realce de cinema: o traçado escolhido em âmbar e grosso
     map.setPaintProperty('sel-lt', 'line-color', '#f5b301'); map.setPaintProperty('sel-lt', 'line-width', 5); map.setPaintProperty('sel-lt', 'line-opacity', 0.95);
     map.setPaintProperty('sel', 'circle-stroke-color', '#f5b301');
     // círculos deitados no chão: com a câmera inclinada, a perspectiva aparece
-    for (const l of ['usinas', 'gd', 'se', 'plan-se']) map.setPaintProperty(l, 'circle-pitch-alignment', 'map');
     map.setPaintProperty('usinas', 'circle-radius', raioMW(0.75));   // em tela de cinema, ponto maior
     requestAnimationFrame(() => { elT('tour').classList.add('aberto'); setTimeout(() => cena(0), 450 / RAPIDO); });
     elT('tour-sair').focus({ preventScroll: true });
@@ -188,10 +186,8 @@
     if (s.sistema) sistema(true); else { $('#sistema').classList.remove('aberto'); $('#btSistema').setAttribute('aria-expanded', false); }
     marca(null);
     map.setPaintProperty('sel-lt', 'line-width', 4); map.setPaintProperty('sel-lt', 'line-opacity', 0.55); pinta();
-    for (const l of ['usinas', 'gd', 'se', 'plan-se']) map.setPaintProperty(l, 'circle-pitch-alignment', 'viewport');
     map.setPaintProperty('usinas', 'circle-radius', raioMW(0.42));
-    map.easeTo({ ...s.cam, pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 900 });
-    map.once('moveend', () => { if (!TOUR.on) map.setMaxPitch(0); });
+    map.easeTo({ ...s.cam, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 900 });
     if (s.atual) abre(s.atual.tipo, s.atual.i, false);
     try { const u = new URL(location.href); u.searchParams.delete('tour'); history.replaceState(null, '', u); } catch (e) {}
     $('#btTour').focus({ preventScroll: true });

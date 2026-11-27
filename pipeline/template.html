@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Electra — Brazil’s electricity</title>
@@ -24,8 +24,7 @@
 <meta name="twitter:description" content="6,792 power plants, 2,243 transmission lines, 907 substations, rooftop solar in every municipality and grid operation since 2000.">
 <meta name="twitter:image" content="https://rafapolo.github.io/electra/og.jpg">
 <meta name="twitter:image:alt" content="Map of Brazil with power plants as circles sized by capacity, coloured by source, over the violet web of high-voltage transmission lines">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0e12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0e12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -385,7 +384,6 @@
   </ul>
   <p class="nota" id="retratos"></p>
   <p class="nota"><span data-t="notaCodigo"></span> <a href="https://github.com/rafapolo/electra" rel="noopener" target="_blank">github.com/rafapolo/electra</a> · MapLibre GL (BSD-3)</p>
-  <div class="notasPe"><button type="button" id="tema">Tema: sistema</button></div>
 </aside>
 <aside id="ficha" class="painel" aria-live="polite" data-ta="ficha" aria-label="Ficha">
   <button id="fechar" type="button" data-ta="fecharFicha" aria-label="Fechar ficha">×</button>
@@ -476,16 +474,8 @@
     return;
   }
 
-  /* ---------- tema ---------- */
-  const TEMAS = ['sistema', 'claro', 'escuro'];
-  let tema = 'sistema';
-  try { tema = localStorage.getItem('electra-tema') || 'sistema'; } catch (e) {}
-  function aplicaTema() {
-    const r = document.documentElement;
-    if (tema === 'sistema') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', tema === 'claro' ? 'light' : 'dark');
-    $('#tema').textContent = t('tema') + ': ' + t('temas')[tema];
-  }
-  aplicaTema();
+  /* ---------- tema: sempre escuro (o <html> já nasce com data-theme="dark") ---------- */
+  document.documentElement.setAttribute('data-theme', 'dark');
   const cor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
   /* ---------- dados ---------- */
@@ -576,13 +566,16 @@
   const corKv = () => ['step', ['get', 'kv'], cor('--kv-0'), 300, cor('--kv-1'), 400, cor('--kv-2'), 480, cor('--kv-3'), 590, cor('--kv-4')];
   const corClasse = () => ['match', ['get', 'c'], ...CLASSES.flatMap(([c], i) => [i, cor(VAR_CLASSE(c))]), '#888'];
   const map = new maplibregl.Map({
-    container: 'mapa', attributionControl: false, dragRotate: false, pitchWithRotate: false, maxPitch: 0,
+    // vista panorâmica: inclina até 75° e gira (botão direito ou Ctrl + arrastar; dois dedos no celular), sem relevo
+    container: 'mapa', attributionControl: false, dragRotate: true, pitchWithRotate: true, maxPitch: 75,
     bounds: [[-74.5, -34.5], [-28.5, 5.8]], fitBoundsOptions: { padding: innerWidth > 720 ? { top: 30, bottom: 30, left: 340, right: 20 } : { top: 12, bottom: 170, left: 8, right: 8 } },
     maxBounds: [[-95, -48], [-10, 18]], minZoom: 2.5, maxZoom: 15,
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': cor('--fundo') } }] },
   });
-  map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-right');
+  // céu e neblina no horizonte, nas cores do tema: inclinada, a vista ganha profundidade em vez de um corte seco
+  const ceu = () => ({ 'sky-color': cor('--fundo'), 'horizon-color': cor('--terra'), 'fog-color': cor('--fundo'),
+    'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.35, 'atmosphere-blend': 0 });
 
   // raio ∝ √potência, com teto de 60 px: de perto, Belo Monte cobriria a tela
   const raioMW = (k) => ['interpolate', ['exponential', 2], ['zoom'],
@@ -605,9 +598,11 @@
     map.setPaintProperty('gd', 'circle-stroke-color', cor('--gd'));
     map.setPaintProperty('sel', 'circle-stroke-color', cor('--ink'));
     map.setPaintProperty('sel-lt', 'line-color', cor('--ink'));
+    if (map.setSky) map.setSky(ceu());
   }
 
   map.on('load', () => {
+    if (map.setSky) map.setSky(ceu());
     map.addSource('uf', { type: 'geojson', data: UF });
     map.addSource('lt', { type: 'geojson', data: fcLt, tolerance: 0.5 });
     map.addSource('se', { type: 'geojson', data: fcSe });
@@ -616,7 +611,7 @@
     map.addSource('sel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'uf-fill', type: 'fill', source: 'uf', paint: { 'fill-color': cor('--terra') } });
     map.addLayer({ id: 'uf-line', type: 'line', source: 'uf', paint: { 'line-color': cor('--uf'), 'line-width': 0.8 } });
-    map.addLayer({ id: 'gd', type: 'circle', source: 'gd', layout: { visibility: 'none' }, paint: {
+    map.addLayer({ id: 'gd', type: 'circle', source: 'gd', layout: { visibility: 'none' }, paint: { 'circle-pitch-alignment': 'map',
       'circle-radius': raioMW(0.9), 'circle-color': cor('--gd'), 'circle-opacity': 0.28,
       'circle-stroke-width': 0.6, 'circle-stroke-color': cor('--gd'), 'circle-stroke-opacity': 0.7 } });
     map.addLayer({ id: 'lt', type: 'line', source: 'lt', filter: ['==', ['get', 'st'], 0],
@@ -628,16 +623,16 @@
       paint: { 'line-color': cor('--plan'), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 8, 2.4], 'line-dasharray': [2, 1.5] } });
     map.addLayer({ id: 'sel-lt', type: 'line', source: 'sel', filter: ['!=', ['geometry-type'], 'Point'],
       paint: { 'line-color': cor('--ink'), 'line-width': 4, 'line-opacity': 0.55 } });
-    map.addLayer({ id: 'se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 0], minzoom: 4, paint: {
+    map.addLayer({ id: 'se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 0], minzoom: 4, paint: { 'circle-pitch-alignment': 'map',
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.4, 9, 5], 'circle-color': cor('--terra'),
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 9, 1.8], 'circle-stroke-color': corKv() } });
-    map.addLayer({ id: 'plan-se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 1], layout: { visibility: 'none' }, paint: {
+    map.addLayer({ id: 'plan-se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 1], layout: { visibility: 'none' }, paint: { 'circle-pitch-alignment': 'map',
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.8, 9, 5], 'circle-color': 'rgba(0,0,0,0)',
       'circle-stroke-width': 1.4, 'circle-stroke-color': cor('--plan') } });
-    map.addLayer({ id: 'usinas', type: 'circle', source: 'usinas', paint: {
+    map.addLayer({ id: 'usinas', type: 'circle', source: 'usinas', paint: { 'circle-pitch-alignment': 'map',
       'circle-radius': raioMW(0.42), 'circle-color': corClasse(), 'circle-opacity': 0.85,
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 3, 0, 6, 0.5, 10, 1], 'circle-stroke-color': cor('--terra') } });
-    map.addLayer({ id: 'sel', type: 'circle', source: 'sel', filter: ['==', ['geometry-type'], 'Point'], paint: {
+    map.addLayer({ id: 'sel', type: 'circle', source: 'sel', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-pitch-alignment': 'map',
       'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': cor('--ink') } });
     $('#carregando').remove();
     leHash();
@@ -660,12 +655,7 @@
     map.setFilter('usinas', ['in', ['get', 'c'], ['literal', [...ligadas]]]);
     montaFontes();
   });
-  $('#tema').addEventListener('click', () => {
-    tema = TEMAS[(TEMAS.indexOf(tema) + 1) % 3];
-    try { localStorage.setItem('electra-tema', tema); } catch (e) {}
-    aplicaTema(); pinta(); if (atual) abre(atual.tipo, atual.i, false);
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (map.isStyleLoaded()) pinta(); });
+
 
   /* ---------- série mensal (SVG) ---------- */
   function serieSvg(s, mwInst) {
@@ -977,7 +967,7 @@
     L = nova; LOC = L === 'pt' ? 'pt-BR' : 'en-US';
     try { localStorage.setItem('electra-lingua', L); } catch (e) {}
     try { const u = new URL(location.href); u.searchParams.set('lang', L); history.replaceState(null, '', u); } catch (e) {}
-    traduzEstatico(); aplicaTema(); preencheTotais(); montaFontes(); montaTensoes();
+    traduzEstatico(); preencheTotais(); montaFontes(); montaTensoes();
     if (atual) abre(atual.tipo, atual.i, false);
     if ($('#sistema').classList.contains('aberto')) montaSistema();
     if (q.value) sugere();

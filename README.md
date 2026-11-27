@@ -29,7 +29,7 @@ transmissão (1.805 casados ao cadastro do ONS, que dão traçado a 96% das 1.87
 distribuída de 5.561 municípios. A ficha da usina traz a geração mensal verificada pelo ONS
 desde 2000 e o fator de capacidade. O painel **Operação do sistema** mostra, por subsistema,
 carga e geração por fonte, reservatórios, custo marginal, corte de eólica e solar e
-intercâmbio internacional, mês a mês desde 2000. Busca por usina, subestação ou município; tema claro/escuro.
+intercâmbio internacional, mês a mês desde 2000. Busca por usina, subestação ou município; tema escuro; o mapa inclina e gira em vista panorâmica (sem relevo).
 
 Das 22,8 mil "usinas" do cadastro da ANEEL, 16.033 são sistemas solares individuais de até
 10 kW em casas isoladas (registrados com o nome do morador): no mapa eles vão somados por

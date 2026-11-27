@@ -3,7 +3,7 @@
 **[rafapolo.github.io/electra](https://rafapolo.github.io/electra/)** · English by default, Portuguese with
 [`?lang=pt`](https://rafapolo.github.io/electra/?lang=pt) or the PT/EN switch.
 
-![Electra](og.jpg)
+![Electra](design/readme.jpg)
 
 Where Brazil’s power comes from, where it flows and where it arrives: 6,792 power plants in
 operation (220.9 GW) by source and capacity, 2,243 transmission-line routes, 907 substations,

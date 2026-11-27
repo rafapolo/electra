@@ -34,7 +34,7 @@
 <style>
   @font-face {
     font-family: "Mono";
-    src: url(data:font/woff2;base64,/*__FONTE__*/) format("woff2-variations");
+    src: url(/*__FONTE__*/) format("woff2-variations");
     font-weight: 100 800;
     font-display: swap;
   }
@@ -482,9 +482,10 @@
      quando o conteúdo muda: o navegador guarda e só baixa de novo o que mudou. O Pages serve o .gz
      como application/gzip (sem Content-Encoding); se algum servidor já entregar descomprimido,
      o primeiro byte deixa de ser 0x1f e o texto é lido direto. */
-  const DADOS = JSON.parse(document.getElementById('dados').textContent);
+  const DADOS = JSON.parse(document.getElementById('dados').textContent), PRIMEIRO = ['dUf', 'dUsinas', 'dRede'];
   async function carrega(id) {
-    const r = await fetch(DADOS[id]);
+    // o que o primeiro quadro pede já veio pelo <link rel=preload>; o resto vai com prioridade baixa
+    const r = await fetch(DADOS[id], PRIMEIRO.includes(id) ? {} : { priority: 'low' });
     if (!r.ok) throw new Error(DADOS[id] + ': ' + r.status);
     const b = new Uint8Array(await r.arrayBuffer());
     const cru = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b;
@@ -594,6 +595,8 @@
   }
   const precisaGer = async () => GER || (GER = await sobDemanda('dGeracao'));
   const precisaSin = async () => SIN || (SIN = await sobDemanda('dSin'));
+  let CCEE = null;
+  const precisaCcee = async () => CCEE || (CCEE = DADOS.dCcee ? await sobDemanda('dCcee') : { u: {} });
 
   /* ---------- mapa ---------- */
   const corKv = () => ['step', ['get', 'kv'], cor('--kv-0'), 300, cor('--kv-1'), 400, cor('--kv-2'), 480, cor('--kv-3'), 590, cor('--kv-4')];
@@ -601,6 +604,8 @@
   const map = new maplibregl.Map({
     // vista panorâmica: inclina até 75° e gira (botão direito ou Ctrl + arrastar; dois dedos no celular), sem relevo
     container: 'mapa', attributionControl: false, dragRotate: true, pitchWithRotate: true, maxPitch: 75,
+    // tela 3× (celular) desenha 2,25× mais pixels que 2× sem diferença visível em círculos e linhas
+    pixelRatio: Math.min(devicePixelRatio || 1, 2),
     bounds: [[-74.5, -34.5], [-28.5, 5.8]], fitBoundsOptions: { padding: innerWidth > 720 ? { top: 30, bottom: 30, left: 340, right: 20 } : { top: 12, bottom: 170, left: 8, right: 8 } },
     maxBounds: [[-95, -48], [-10, 18]], minZoom: 2.5, maxZoom: 15,
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': cor('--fundo') } }] },
@@ -675,7 +680,10 @@
     $('#carregando').remove();
     leHash();
     // o resto descomprime no ocioso, para o primeiro clique já achar tudo pronto
-    map.once('idle', () => { const ocioso = window.requestIdleCallback || (f => setTimeout(f, 300)); ocioso(() => { precisaGer(); precisaGd(); precisaSin(); }); });
+    // no ocioso, adianta o que o primeiro clique vai pedir; com economia de dados ou rede lenta, não:
+    // cada bloco baixa só quando alguém o pede
+    const rede = navigator.connection, poupa = rede && (rede.saveData || /(^|-)2g$|^3g$/.test(rede.effectiveType || ''));
+    if (!poupa) map.once('idle', () => { const ocioso = window.requestIdleCallback || (f => setTimeout(f, 300)); ocioso(() => { precisaGer(); precisaGd(); precisaSin(); precisaCcee(); }); });
   });
 
   /* ---------- camadas e filtros ---------- */
@@ -764,7 +772,30 @@
         <dt>${t('proprietario')}</dt><dd>${esc(dono(U.dono[i]) || '—')}</dd>
         <dt>CEG</dt><dd class="num">${esc(U.ceg[i])}</dd>
         <dt>${t('localizacao')}</dt><dd>${U.ap[i] ? t('locAprox') : t('locSiga')}</dd>
-      </dl>${serie}`;
+      </dl>${serie}${fichaCcee(i)}`;
+  }
+  /* Preço em R$ no português; no inglês, US$ pela PTAX média do mesmo período (usd12). */
+  const rs = (v, d = 0, usd = CCEE?.usd12) => v == null ? '—' : L === 'en' && usd ? 'US$ ' + fmt(v / usd, d) : 'R$ ' + fmt(v, d);
+  const grande = (v, usd = CCEE?.usd12) => { if (v == null) return '—'; const x = L === 'en' && usd ? v / usd : v, p = L === 'en' ? 'US$ ' : 'R$ ';
+    return Math.abs(x) >= 1e9 ? p + fmt(x / 1e9, 2) + (L === 'en' ? ' bn' : ' bi') : Math.abs(x) >= 1e6 ? p + fmt(x / 1e6, 1) + (L === 'en' ? ' m' : ' mi') : p + fmt(x, 0); };
+  const mesCcee = a => a ? mesBr(String(a).slice(0, 4) + '-' + String(a).slice(4, 6)) : '';
+  function fichaCcee(i) {
+    const d = CCEE?.u?.[ceg14(U.ceg[i])];
+    if (!d) return '';
+    const cx = [], dl = [];
+    if (d.gf != null) cx.push(`<div><b>${fmt(d.gf, 1)}</b><small>${t('gf')}</small></div>`);
+    if (d.cvu != null) cx.push(`<div><b>${rs(d.cvu, 0)}</b><small>${t('cvu')} · ${t('porMwh')}</small></div>`);
+    if (d.emi) cx.push(`<div><b>${fmt(d.emi[0], d.emi[0] < 100 ? 1 : 0)}</b><small>${t('emiEst')}</small></div>`);
+    if (d.ccc && d.ccc[1] > 0) {
+      cx.push(`<div><b>${rs(d.ccc[2] / d.ccc[1], 0)}</b><small>${t('ccc')} · ${t('porMwh')}</small></div>`);
+      dl.push(`<dt>${t('ccc')}</dt><dd>${t('cccSis', d.ccc[0])} · ${grande(d.ccc[2])} · ${d.ccc[1] >= 1e3 ? fmt(d.ccc[1] / 1e3, 1) + ' GWh' : fmt(d.ccc[1], 0) + ' MWh'} ${t('cccGer')}</dd>`);
+    }
+    if (d.lei) dl.push(`<dt>${t('leiloes')}</dt><dd>${d.lei[0].map(esc).join('<br>')}${d.lei[1] ? `<br><span class="num">${grande(d.lei[1])}</span> ${t('receita12')}` : ''}</dd>`);
+    const j = CCEE.jan || [];
+    return `<div class="serie"><h2 style="margin-top:4px">${t('cceeH')}</h2>
+      ${cx.length ? `<div class="destaque">${cx.join('')}</div>` : ''}${dl.length ? `<dl>${dl.join('')}</dl>` : ''}
+      ${d.emi ? `<p class="nota">${t('emiNota', CCEE.ano_emi, fmt(d.emi[1], 2))}</p>` : ''}
+      <p class="nota">${t('cceeNota', mesCcee(j[0]), mesCcee(j[1]))}</p></div>`;
   }
   function fichaIndividual(i) {
     const c = CLASSES[U.c[i]];
@@ -822,7 +853,7 @@
   // no celular a ficha é uma folha que cobre a metade de baixo: o ponto vai para a metade de cima
   const folga = () => CELULAR.matches ? { top: 60, bottom: Math.round(innerHeight * 0.55), left: 30, right: 30 } : { top: 80, bottom: 80, left: 360, right: 400 };
   async function abre(tipo, i, voa) {
-    if (tipo === 'usina') await precisaGer();
+    if (tipo === 'usina') await Promise.all([precisaGer(), precisaCcee()]);
     if (tipo === 'gd') await precisaGd();
     atual = { tipo, i };
     if (CELULAR.matches) recolhe(true);
@@ -962,7 +993,16 @@
     const te = taxa('eol'), ts = taxa('sol');
     const doze = (v) => { const a = v.slice(-12).filter(x => x != null); return a.length ? a.reduce((p, q) => p + q, 0) : null; };
     const cort12 = ['eol', 'sol'].map(f => { const c = doze(d[f + '_cortado']), g = doze(d[f + '_gwh']); return c == null || !g ? null : 100 * c / (c + g); });
-    const [ea, me] = ultimo(d.ear), [cm, mm] = ultimo(d.cmo);
+    // R$ → US$ mês a mês no inglês (PTAX média do mês)
+    const dol = v => L === 'en' && SIN.usd ? v.map((x, i) => x == null || !SIN.usd[i] ? null : Math.round(x / SIN.usd[i] * 10) / 10) : v;
+    const [ea, me] = ultimo(d.ear), [cm, mm] = ultimo(dol(d.cmo));
+    const CORES4 = ['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'];
+    const ini21 = Math.max(i0, M.indexOf('2021-01'));
+    const amp12 = (() => { const k = subSel === 'SIN' ? 'SE' : subSel, a = dol(SIN.sub[k].amp || []).filter(x => x != null).slice(-12); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; })();
+    const acl12 = (() => { const a = (SIN.acl || []).filter(x => x != null).slice(-12); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; })();
+    // emissões anuais viram degraus mensais (o mesmo valor nos 12 meses do ano)
+    const E = SIN.emis, porAno = k => M.map(m => { const j = E ? E.anos.indexOf(+m.slice(0, 4)) : -1; return j < 0 ? null : E[k][j]; });
+    const eUlt = E ? E.anos.length - 1 : -1;
     const blocos = [
       `<figure><figcaption><span>${t('g1')}</span><b>${t('cargaEm', fmt(cg), mesBr(mc))}</b></figcaption>
         ${grafico({ series: [...F.map(([k, , c]) => ({ v: d[k], cor: `var(${c})` })), { v: d.carga, cor: 'var(--ink)', linha: true }], tipo: 'pilha', unid: 'MWmed', i0 })}
@@ -970,14 +1010,31 @@
       `<figure><figcaption><span>${t('g2')}</span><b>${t('em', fmt(ea, 1) + '%', mesBr(me))}</b></figcaption>
         ${grafico({ series: [{ v: d.ear, cor: 'var(--f-uhe)' }], max: 100, unid: '%', fmtv: v => fmt(v, 0) + '%', i0 })}</figure>`,
       subSel === 'SIN' ? `<figure><figcaption><span>${t('g3')}</span></figcaption>
-        ${grafico({ series: ['SE', 'S', 'NE', 'N'].map((k, j) => ({ v: SIN.sub[k].cmo, cor: ['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j] })), unid: 'R$/MWh', i0 })}
+        ${grafico({ series: ['SE', 'S', 'NE', 'N'].map((k, j) => ({ v: dol(SIN.sub[k].cmo), cor: CORES4[j] })), unid: t('porMwh'), i0 })}
         <div class="chaves">${t('cmoSub').map((r, j) => `<span><i style="background:${['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j]}"></i>${r}</span>`).join('')}<span>${t('cmoNota')}</span></div></figure>`
         : `<figure><figcaption><span>${t('g3')}</span><b>${t('em', fmt(cm, 0), mesBr(mm))}</b></figcaption>
-        ${grafico({ series: [{ v: d.cmo, cor: 'var(--accent)' }], unid: 'R$/MWh', i0 })}</figure>`,
+        ${grafico({ series: [{ v: dol(d.cmo), cor: 'var(--accent)' }], unid: t('porMwh'), i0 })}</figure>`,
+      subSel === 'SIN' ? `<figure data-g="g6"><figcaption><span>${t('g6')}</span></figcaption>
+        ${grafico({ series: ['SE', 'S', 'NE', 'N'].map((k, j) => ({ v: dol(SIN.sub[k].pld), cor: CORES4[j] })), unid: t('porMwh'), i0 })}
+        <div class="chaves">${t('cmoSub').map((r, j) => `<span><i style="background:${CORES4[j]}"></i>${r}</span>`).join('')}<span>${t('pldNota')}</span></div></figure>`
+        : `<figure data-g="g6"><figcaption><span>${t('g6')}</span><b>${t('em', fmt(ultimo(dol(d.pld))[0], 0), mesBr(ultimo(d.pld)[1]))}</b></figcaption>
+        ${grafico({ series: [{ v: dol(d.pld), cor: 'var(--accent)' }], unid: t('porMwh'), i0 })}</figure>`,
+      `<figure data-g="g7"><figcaption><span>${t('g7')}</span><b>${t('amp12', t('moeda') + ' ' + fmt(amp12, 0))}</b></figcaption>
+        ${grafico({ series: (subSel === 'SIN' ? ['SE', 'S', 'NE', 'N'] : [subSel]).map((k, j) => ({ v: dol(SIN.sub[k].amp), cor: subSel === 'SIN' ? CORES4[j] : 'var(--accent)' })), unid: t('porMwh'), i0: ini21 })}
+        <div class="chaves">${subSel === 'SIN' ? t('cmoSub').map((r, j) => `<span><i style="background:${CORES4[j]}"></i>${r}</span>`).join('') : ''}<span>${t('ampNota')}</span></div></figure>`,
       `<figure><figcaption><span>${t('g4')}</span><b>${t('corte12', fmt(cort12[0], 0), fmt(cort12[1], 0))}</b></figcaption>
         ${grafico({ series: [{ v: te, cor: 'var(--f-eol)' }, { v: ts, cor: 'var(--f-ufv)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
         <div class="chaves"><span><i style="background:var(--f-eol)"></i>${t('eolDesde')}</span><span><i style="background:var(--f-ufv)"></i>${t('solDesde')}</span></div></figure>`,
     ];
+    if (subSel === 'SIN' && SIN.acl) {
+      blocos.push(`<figure data-g="g8"><figcaption><span>${t('g8')}</span><b>${t('acl12', fmt(acl12, 1))}</b></figcaption>
+        ${grafico({ series: [{ v: SIN.acl, cor: 'var(--accent)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, SIN.acl.findIndex(x => x != null)) })}</figure>`);
+    }
+    if (subSel === 'SIN' && E) {
+      blocos.push(`<figure data-g="g9"><figcaption><span>${t('g9')}</span><b>${t('emisEm', fmt(E.pub[eUlt], 1), E.anos[eUlt])}</b></figcaption>
+        ${grafico({ series: [{ v: porAno('tot'), cor: 'var(--ink-3)' }, { v: porAno('pub'), cor: 'var(--f-gas)' }], unid: 'Mt', i0: Math.max(i0, M.indexOf(E.anos[0] + '-01')) })}
+        <div class="chaves"><span><i style="background:var(--f-gas)"></i>${t('emisPub')}</span><span><i style="background:var(--ink-3)"></i>${t('emisTot')}</span></div></figure>`);
+    }
     if (subSel === 'SIN') {
       const P = Object.keys(SIN.pais), cores = ['var(--f-uhe)', 'var(--f-eol)', 'var(--f-gas)'];
       blocos.push(`<figure><figcaption><span>${t('g5')}</span></figcaption>

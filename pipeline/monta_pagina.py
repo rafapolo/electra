@@ -58,16 +58,20 @@ arquivos = {
 for opcional, origem in (("dCcee", "ccee_usinas.json"),):
     if (S / origem).exists():
         arquivos[opcional] = bloco(opcional[1:].lower(), origem)
+# a fonte mono (woff2 variável) sai do HTML: arquivo próprio, guardado entre deploys
+import base64
+arquivos["fonte"] = grava("mono", base64.b64decode((S / "fonte_mono.txt").read_text().strip()), "woff2")
 caminhos = {k: str(v.relative_to(RAIZ)) for k, v in arquivos.items()}
 
 # o que o primeiro quadro precisa começa a baixar junto com o HTML
 pre = [f'<link rel="preload" href="{caminhos["maplibre"]}" as="script">',
        f'<link rel="preload" href="{caminhos["maplibreCss"]}" as="style">']
-pre += [f'<link rel="preload" href="{caminhos[k]}" as="fetch" crossorigin="anonymous">' for k in ("dUf", "dUsinas", "dRede")]
+pre += [f'<link rel="preload" href="{caminhos[k]}" as="fetch" crossorigin="anonymous" fetchpriority="high">' for k in ("dUf", "dUsinas", "dRede")]
+pre.append(f'<link rel="preload" href="{caminhos["fonte"]}" as="font" type="font/woff2" crossorigin="anonymous">')
 
 tpl = (S / "template.html").read_text()
 trocas = {
-    "/*__FONTE__*/": (S / "fonte_mono.txt").read_text().strip(),
+    "/*__FONTE__*/": caminhos["fonte"],
     "/*__I18N__*/": (S / "i18n.js").read_text(),
     "/*__SOM__*/": (S / "som.js").read_text(),
     "/*__TOUR__*/": (S / "tour.js").read_text(),

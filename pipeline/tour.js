@@ -48,6 +48,9 @@
     if (c.painel && c.painel.sistema) {
       subSel = c.painel.sub || 'SIN'; janSel = c.painel.janela || 10;
       await sistema(true);
+      // foco: rola o painel até o gráfico de que a frase fala (figure[data-g])
+      const alvo = c.painel.foco && document.querySelector(`#graficos figure[data-g="${c.painel.foco}"]`);
+      if (alvo) alvo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     } else if ($('#sistema').classList.contains('aberto')) {
       $('#sistema').classList.remove('aberto'); $('#btSistema').setAttribute('aria-expanded', false);
     }

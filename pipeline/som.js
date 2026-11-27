@@ -29,6 +29,7 @@
       'sol':        { ac: [41, 48, 52, 55, 60], esc: [76, 79, 81, 84, 86, 88], dens: 0.34, f: 1300, tex: null },
       'matriz':     { ac: [50, 57, 62, 65, 69], esc: [69, 72, 74, 76, 81], dens: 0.16, f: 800, tex: null, pulso: 1.1 },
       'seca-2021':  { ac: [43, 50, 55, 58, 62], esc: [74, 77, 79], dens: 0.05, f: 300, tex: 'seca' },
+      'preco-hora': { ac: [45, 52, 57, 60, 64], esc: [69, 72, 74, 76, 79, 81], dens: 0.28, f: 950, tex: 'linha', pulso: 1.8 },
       'telhados':   { ac: [48, 55, 60, 62, 67], esc: [79, 81, 84, 86, 88, 91], dens: 0.65, f: 1200, tex: null },
       'c-i':        { ac: [46, 53, 57, 62, 65], esc: [72, 74, 77, 79, 84], dens: 0.30, f: 1000, tex: null, pulso: 1.4 },
       'isolados':   { ac: [45, 52, 57, 60], esc: [81], dens: 0.025, f: 420, tex: 'agua-longe' },

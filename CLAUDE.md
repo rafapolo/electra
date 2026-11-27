@@ -31,6 +31,13 @@ Português em nomes, comentários e commits (`type: descrição em minúscula`).
   `Content-Encoding`: a página abre com `DecompressionStream` e lê direto se o primeiro byte não
   for `0x1f`. O service worker guarda `dados/` num cache à parte (`electra-dados`) que atravessa
   deploys.
+- A fonte mono também é arquivo (`dados/mono.<hash>.woff2`, preload). Usinas, rede e contorno vão com
+  `fetchpriority=high`; o resto com `priority: 'low'`, e com `saveData` ou rede 2g/3g o ocioso não
+  adianta nada. O mapa desenha a no máximo 2× (`pixelRatio`), mesmo em tela 3×.
+- Dados novos (2026-11-27): `baixa_sin.py` também lê a CCEE (PLD, amplitude diária do PLD horário,
+  mercado livre), a PTAX (US$ no inglês, mês a mês) e o SEEG (emissões anuais); `baixa_ccee.py`
+  escreve `ccee_usinas.json` (garantia física, CVU, leilões vivos, CCC, emissão estimada) para a ficha.
+  Preço em US$ só no inglês; no português, R$.
 - Só usinas, rede, contorno e a MapLibre vêm antes do primeiro quadro (com `<link rel=preload>`);
   série por usina, GD e SIN baixam sob demanda (`precisaGer/precisaGd/precisaSin`) ou no ocioso
   depois do mapa pronto.
@@ -51,7 +58,7 @@ Português em nomes, comentários e commits (`type: descrição em minúscula`).
 `/*__TOUR__*/`, dentro da IIFE). **Os números e frases foram conferidos por duas vias em
 `design/tour.md`: só as câmeras se ajustam**, olhando capturas (`window.tourCena(i)` põe a cena
 i parada; `window.tourCamera()` lê a câmera). A duração sai da frase (1,5 s + 65 ms por
-caractere, entre 7 e 16 s): hoje ~106 s, teto de 2 min. Durante o tour a inclinação vai a 60°,
+caractere, entre 7 e 16 s): hoje 108 s em PT e 110 s em EN (11 cenas), teto de 2 min. Preço no EN em US$ (PTAX). Durante o tour a inclinação vai a 60°,
 os círculos deitam no chão (`circle-pitch-alignment: map`) e crescem; Esc devolve camadas,
 fontes, painel e câmera. `?rapido=N` acelera o relógio. Uma barra só cobre o tour inteiro
 (`inicioDe`/`total`), com marcas nas viradas de cena e o tempo corrido.

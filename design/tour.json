@@ -152,8 +152,8 @@
       "id": "seca-2021",
       "kicker_en": "Price risk · 2021",
       "kicker": "Risco de preço · 2021",
-      "frase_en": "Price risk is real: in 2021 reservoirs fell to 24% and in August the marginal cost reached R$2,734/MWh, the highest in the series.",
-      "frase": "O risco de preço é real: em 2021 os reservatórios caíram a 24% e em agosto o custo marginal chegou a R$ 2.734/MWh, o maior da série.",
+      "frase_en": "In the 2021 drought reservoirs fell to 24%, the spot price sat at its ceiling (about US$ 112/MWh) in July and August, and power generation emitted 57.6 Mt of CO₂e, 75% more than in 2020.",
+      "frase": "Na seca de 2021 os reservatórios caíram a 24%, o preço de curto prazo ficou no teto de R$ 583,88/MWh em julho e agosto, e a geração elétrica emitiu 57,6 Mt de CO₂e, 75% mais que em 2020.",
       "camera": {
         "center": [
           -52.5,
@@ -174,7 +174,42 @@
       "painel": {
         "sistema": true,
         "sub": "SIN",
-        "janela": 10
+        "janela": 10,
+        "foco": "g6"
+      }
+    },
+    {
+      "id": "preco-hora",
+      "kicker_en": "Price · hour by hour",
+      "kicker": "Preço · hora a hora",
+      "frase": "Desde 2021 o preço muda a cada hora: nos últimos 12 meses o PLD do Sudeste variou em média R$ 270/MWh dentro do mesmo dia. Esse vaivém é o que bateria e carga flexível capturam.",
+      "frase_en": "Since 2021 the price changes every hour: over the last 12 months the Southeast spot price swung by US$ 52/MWh within the same day, on average. That swing is what batteries and flexible load capture.",
+      "camera": {
+        "center": [
+          -46.6,
+          -23.5
+        ],
+        "zoom": 6.2,
+        "pitch": 45,
+        "bearing": -12
+      },
+      "deriva": {
+        "zoom": 0.3,
+        "bearing": 8
+      },
+      "camadas": {
+        "usinas": true,
+        "lt": true,
+        "se": true,
+        "plan": false,
+        "gd": false
+      },
+      "fontes": null,
+      "painel": {
+        "sistema": true,
+        "sub": "SE",
+        "janela": 3,
+        "foco": "g7"
       }
     },
     {
@@ -209,8 +244,8 @@
       "id": "c-i",
       "kicker_en": "Commercial & industrial",
       "kicker": "Comércio e indústria",
-      "frase_en": "Commercial and industrial sites hold 18.2 GW of it, across 480,000 systems: solar that could be optimised together with the load it serves.",
-      "frase": "Comércio e indústria têm 18,2 GW disso, em 480 mil sistemas: sol que poderia ser otimizado junto com a carga que ele abastece.",
+      "frase_en": "Commercial and industrial sites hold 18.2 GW of it, across 480,000 systems, and 41% of consumption is already bought on the free market: solar, load and contract to optimise together.",
+      "frase": "Comércio e indústria têm 18,2 GW disso, em 480 mil sistemas, e 41% do consumo já é comprado no mercado livre: sol, carga e contrato para otimizar juntos.",
       "camera": {
         "center": [
           -47.5,

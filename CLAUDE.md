@@ -1,98 +1,107 @@
 # CLAUDE.md
 
-## O que é
+## What it is
 
-`index.html` — mapa do sistema elétrico brasileiro (usinas, transmissão,
-subestações, obras planejadas, geração distribuída), irmão do `../rios-do-brasil`. MapLibre GL
-4.7.1 vendorizada em `pipeline/vendor/`; os dados ficam em `dados/<nome>.<hash8>.json.gz` (zopfli,
-o hash do conteúdo no nome, para cache longo) e a página os busca por `fetch`. **Só roda servida
-por HTTP** (GitHub Pages; decidido em 2026-11-27, `file://` deixou de ser requisito). Nada pede a
-outro domínio: estilo sem `glyphs`, `sprite` nem ladrilhos.
+`index.html` — a map of Brazil’s power system (plants, transmission, substations, planned
+projects, distributed generation), sibling of `../rios-do-brasil`. MapLibre GL 4.7.1 is vendored in
+`pipeline/vendor/`; the data lives in `dados/<name>.<hash8>.json.gz` (zopfli, with the content hash
+in the name for long caching) and the page loads it with `fetch`. **It runs only over HTTP**
+(GitHub Pages; decided on 2026-11-27, `file://` is no longer a requirement). Nothing is requested
+from another domain: the style has no `glyphs`, `sprite` or tiles.
 
-## Como monta
+## How it is built
 
-`pipeline/baixa_*.py` leem o lake do beelink (`lake.py`: SQL por stdin no DuckDB remoto,
-`-readonly`, já com `LOAD spatial` e `geometry_always_xy = true`) e escrevem JSON
-intermediário (gitignored). `monta_pagina.py` troca os marcadores `/*__X__*/` de
-`pipeline/template.html`, escreve `../index.html` e refaz `../dados/` (apaga e grava de novo, com a
-lista dos arquivos no `<script id="dados">`). **Edite o template, nunca o `index.html`.**
-Cada script imprime as contagens de conferência; compare com `tasks/done/plataforma-v1.md`
-(seção "v1"), que tem os números medidos.
+`pipeline/baixa_*.py` read the beelink lake (`lake.py`: SQL over stdin to the remote DuckDB,
+`-readonly`, with `LOAD spatial` and `geometry_always_xy = true` already set) and write
+intermediate JSON (gitignored). `monta_pagina.py` replaces the `/*__X__*/` markers in
+`pipeline/template.html`, writes `../index.html` and rebuilds `../dados/` (deletes it and writes it
+again, with the list of files in `<script id="dados">`). **Edit the template, never `index.html`.**
+Each script prints its check counts; compare them with `tasks/done/platform-v1.md` (section "v1"),
+which has the measured numbers.
 
-Português em nomes, comentários e commits (`type: descrição em minúscula`).
+Code identifiers and comments are in Portuguese; docs and commit messages are in English
+(`type: lowercase description`).
 
-## Build, idioma e celular
+## Build, language and mobile
 
-- `bun run build` (`scripts/build.js`, molde do `../cantography`) minifica o `index.html` para
-  `dist/` (a fonte base64 sai antes do minificador e volta intacta), copia `dados/`, minifica o
-  `sw.js` com o cache nomeado pelo commit e copia ícones, manifest e `og.jpg`. O workflow do
-  Pages publica o `dist/`. O `index.html` e o `dados/` da raiz são o produto versionado.
-- O `.gz` é zopfli (cai para gzip -9 sem o módulo). O Pages o serve como `application/gzip`, sem
-  `Content-Encoding`: a página abre com `DecompressionStream` e lê direto se o primeiro byte não
-  for `0x1f`. O service worker guarda `dados/` num cache à parte (`electra-dados`) que atravessa
-  deploys.
-- A fonte mono também é arquivo (`dados/mono.<hash>.woff2`, preload). Usinas, rede e contorno vão com
-  `fetchpriority=high`; o resto com `priority: 'low'`, e com `saveData` ou rede 2g/3g o ocioso não
-  adianta nada. O mapa desenha a no máximo 2× (`pixelRatio`), mesmo em tela 3×.
-- Dados novos (2026-11-27): `baixa_sin.py` também lê a CCEE (PLD, amplitude diária do PLD horário,
-  mercado livre), a PTAX (US$ no inglês, mês a mês) e o SEEG (emissões anuais); `baixa_ccee.py`
-  escreve `ccee_usinas.json` (garantia física, CVU, leilões vivos, CCC, emissão estimada) para a ficha.
-  Preço em US$ só no inglês; no português, R$.
-- Só usinas, rede, contorno e a MapLibre vêm antes do primeiro quadro (com `<link rel=preload>`);
-  série por usina, GD e SIN baixam sob demanda (`precisaGer/precisaGd/precisaSin`) ou no ocioso
-  depois do mapa pronto.
-- **Todo texto de interface mora em `pipeline/i18n.js`** (PT e EN; chave ausente no EN cai no
-  PT). Marcação estática usa `data-t` (texto), `data-tp` (placeholder) e `data-ta`
-  (aria-label); JS usa `t('chave', …)`. Número e data seguem `LOC` (`pt-BR`/`en-US`). Padrão:
-  inglês; `?lang=pt` ou a escolha guardada (`electra-lingua`) trocam. Texto novo sem as duas
-  línguas é bug. Nome vindo da fonte (usina, município, dono) não se traduz; combustível do
-  SIGA sim (`COMB_EN`).
-- Celular (≤ 720 px): o painel lateral, a ficha e o painel do sistema viram folhas de baixo
-  com área segura, `dvh`/`--vvh` e campo de 16 px; toque com alvo de 14 px e sem dica.
-- `og.jpg` sai do chromium embutido do Playwright a 1200 × 630 (nunca o Chrome instalado).
+- `bun run build` (`scripts/build.js`, modelled on `../cantography`) minifies `index.html` into
+  `dist/`, checks that every file in the data manifest exists, copies `dados/`, minifies `sw.js` with the cache named after the commit and copies the icons, manifest
+  and `og.jpg`. The Pages workflow publishes `dist/`. The root `index.html` and `dados/` are the
+  versioned product.
+- The `.gz` files are zopfli (falling back to gzip -9 without the module). Pages serves them as
+  `application/gzip` without `Content-Encoding`: the page opens them with `DecompressionStream` and
+  reads them directly if the first byte is not `0x1f`. The service worker keeps `dados/` in a
+  separate cache (`electra-dados`) that survives deploys.
+- The mono font is also a file (`dados/mono.<hash>.woff2`, preloaded). Plants, grid and outline
+  load with `fetchpriority=high`; the rest with `priority: 'low'`, and with `saveData` or a 2g/3g
+  network nothing is prefetched while idle. The map renders at most at 2× (`pixelRatio`), even on
+  a 3× screen.
+- New data (2026-11-27): `baixa_sin.py` also reads CCEE (PLD, the daily swing of the hourly PLD,
+  free market), PTAX (US$ in English, month by month) and SEEG (yearly emissions);
+  `baixa_ccee.py` writes `ccee_usinas.json` (physical guarantee, CVU, live auctions, CCC, estimated
+  emissions) for the plant card. Prices in US$ only in English; in Portuguese, R$.
+- Only plants, grid, outline and MapLibre load before the first frame (with
+  `<link rel=preload>`); per-plant series, distributed generation and SIN load on demand
+  (`precisaGer/precisaGd/precisaSin`) or while idle once the map is ready.
+- **All interface text lives in `pipeline/i18n.js`** (PT and EN; a key missing in EN falls back to
+  PT). Static markup uses `data-t` (text), `data-tp` (placeholder) and `data-ta` (aria-label); JS
+  uses `t('key', …)`. Numbers and dates follow `LOC` (`pt-BR`/`en-US`). Default: English;
+  `?lang=pt` or the stored choice (`electra-lingua`) switch it. New text without both languages is
+  a bug. Names from the source (plant, municipality, owner) are not translated; SIGA fuels are
+  (`COMB_EN`). Inside single-quoted JS strings use the typographic ’, never a straight apostrophe.
+- Mobile (≤ 720 px): the side panel, the card and the system panel become bottom sheets with safe
+  area, `dvh`/`--vvh` and 16 px inputs; touch targets of 14 px and no hover hints.
+- `og.jpg` comes from Playwright’s bundled chromium at 1200 × 630 (never the installed Chrome).
 
 ## Tour
 
-`?tour=` (ou `?tour`, `?tour=1`; idioma padrão), `?tour=en` ou `?tour=pt` (escolhem o idioma), ou o botão ▶ Tour. Roteiro em `design/tour.json` (EN e PT por cena), injetado pelo
-`monta_pagina.py` no marcador `/*__ROTEIRO__*/`; o motor é `pipeline/tour.js` (marcador
-`/*__TOUR__*/`, dentro da IIFE). **Os números e frases foram conferidos por duas vias em
-`design/tour.md`: só as câmeras se ajustam**, olhando capturas (`window.tourCena(i)` põe a cena
-i parada; `window.tourCamera()` lê a câmera). A duração sai da frase (1,5 s + 65 ms por
-caractere, entre 7 e 16 s): hoje 108 s em PT e 110 s em EN (11 cenas), teto de 2 min. Preço no EN em US$ (PTAX). Durante o tour a inclinação vai a 60°,
-os círculos deitam no chão (`circle-pitch-alignment: map`) e crescem; Esc devolve camadas,
-fontes, painel e câmera. `?rapido=N` acelera o relógio. Uma barra só cobre o tour inteiro
-(`inicioDe`/`total`), com marcas nas viradas de cena e o tempo corrido.
+`?tour=` (or `?tour`, `?tour=1`; default language), `?tour=en` or `?tour=pt` (choose the
+language), or the ▶ Tour button. The script is in `design/tour.json` (EN and PT per scene),
+injected by `monta_pagina.py` at the `/*__ROTEIRO__*/` marker; the engine is `pipeline/tour.js`
+(marker `/*__TOUR__*/`, inside the IIFE). **Numbers and sentences were checked two ways in
+`design/tour.md`: only the cameras may be tuned**, by looking at screenshots (`window.tourCena(i)`
+holds scene i still; `window.tourCamera()` reads the camera). The duration comes from the sentence
+(1.5 s + 65 ms per character, between 7 and 16 s): today 108 s in PT and 110 s in EN (11 scenes),
+with a 2-minute cap. Prices in EN are in US$ (PTAX). A scene’s `painel.foco` scrolls the system
+panel to that chart (`figure[data-g=…]`). During the tour the pitch goes to 60°, circles lie flat
+on the ground (`circle-pitch-alignment: map`) and grow; Esc restores layers, sources, panel and
+camera. `?rapido=N` speeds up the clock. A single bar covers the whole tour (`inicioDe`/`total`),
+with marks at scene changes and the elapsed time.
 
-**Som** (`pipeline/som.js`, marcador `/*__SOM__*/`, no molde do `../cantography`): Web Audio
-gerado na hora, sem arquivo. Cadeia de saída com corte de 30 Hz, compressor, limitador e teto
-suave; sala de 3 s de ruído; pad de duas serras desafinadas por cena (acordes em ré, tabela
-`CENAS` por `id` do roteiro); sinos FM; texturas por cena (água, 60 Hz da linha, vento, vento
-picotado no corte, seca). **Quanto mais perto, mais ruído elétrico**: `Som.perto(p)` recebe do
-mapa zoom × linhas de alta tensão a até 160 px do centro (pesadas pela tensão) e sobe volume,
-brilho e faíscas do zumbido de 60 Hz. O ♪ (ou M) liga e desliga, guardado em `electra-som`;
-tour aberto por link toca mudo até o primeiro gesto (aviso "♪ Tap to turn the sound on").
+**Sound** (`pipeline/som.js`, marker `/*__SOM__*/`, modelled on `../cantography`): Web Audio
+generated on the fly, no files. Output chain with a 30 Hz cut, compressor, limiter and soft
+ceiling; a 3 s noise room; a pad of two detuned saws per scene (D chords, the `CENAS` table by the
+script’s `id`); FM bells; per-scene textures (water, the line’s 60 Hz, wind, chopped wind during
+curtailment, drought). **The closer, the more electrical noise**: `Som.perto(p)` receives from the
+map zoom × high-voltage lines within 160 px of the centre (weighted by voltage) and raises the
+volume, brightness and sparks of the 60 Hz hum. ♪ (or M) toggles it, stored in `electra-som`; a
+tour opened from a link plays muted until the first gesture ("♪ Tap to turn the sound on").
 
-## Armadilhas
+## Pitfalls
 
-- **Privacidade**: nada por pessoa sai do lake. A GD é agregada por município no beelink (sem
-  CPF/CNPJ, titular nem CEP). No SIGA, registros ≤ 10 kW de distribuidora em regime "(REG)"
-  são sistemas solares em casas, com o nome do morador e a coordenada da casa: o
-  `baixa_usinas.py` os soma por município (`ap=2`, `q` = quantidade). Não desfaça.
-- **CEG**: compare só letras e dígitos, 14 primeiros (SIGA `.1`, ONS `.01`, SIGEL sem pontos).
-- **Série do ONS**: "conjuntos de usinas" vêm com `ceg='-'` e não casam com usina; Itaipu é
-  medida inteira (14 GW) enquanto a ANEEL tem só a parte brasileira (7 GW) — a ficha não
-  calcula fator de capacidade quando a série passa 10% da potência ANEEL.
-- **LT**: o ONS abrevia nome de subestação ("S.JOAO PIAUI II"); o casamento com o traçado EPE
-  tenta o nome e depois as pontas (≤ 10 km das SE de/para, mesma tensão).
-- **Séries do SIN** (`baixa_sin.py`): `trim(id_subsistema)`; a linha 'SIN' do balanço já é o
-  total; restrição de eólica/solar é de meia hora (MWh = soma ÷ 2). O script imprime a
-  conferência de 2025 contra a gotcha.
-- Gotchas do lake: `../rodado/docs/context/gotchas/br_{aneel_dadosabertos,ons_dados_abertos,epe_webmap,aneel_sigel}.yml`.
+- **Privacy**: nothing per person leaves the lake. Distributed generation is aggregated per
+  municipality on the beelink (no CPF/CNPJ, holder or postcode). In SIGA, records ≤ 10 kW from a
+  distributor under the "(REG)" regime are solar systems on homes, with the resident’s name and the
+  home’s coordinates: `baixa_usinas.py` sums them per municipality (`ap=2`, `q` = count). Do not
+  undo this.
+- **CEG**: compare only letters and digits, the first 14 (SIGA `.1`, ONS `.01`, SIGEL without
+  dots).
+- **ONS series**: "sets of plants" come with `ceg='-'` and do not match a plant; Itaipu is measured
+  whole (14 GW) while ANEEL has only the Brazilian share (7 GW) — the card does not compute a
+  capacity factor when the series exceeds the ANEEL capacity by 10%.
+- **Lines**: ONS abbreviates substation names ("S.JOAO PIAUI II"); matching with the EPE route
+  tries the name and then the endpoints (≤ 10 km from the from/to substations, same voltage).
+- **SIN series** (`baixa_sin.py`): `trim(id_subsistema)`; the 'SIN' row of the balance is already
+  the total; wind/solar curtailment is half-hourly (MWh = sum ÷ 2). The script prints the 2025
+  check against the gotcha.
+- **CCEE**: hourly PLD is hourly only since 2021 (before, weekly by load level with rows repeated
+  3×); `MES_REFERENCIA` is an integer YYYYMM. Live auctions only (revenue > R$ 100k in the window).
+- Lake gotchas: `../rodado/docs/context/gotchas/br_{aneel_dadosabertos,ons_dados_abertos,epe_webmap,aneel_sigel,ccee_dadosabertos}.yml`.
 
-## Verificação
+## Verification
 
-Sem testes automatizados ainda. Conferência visual pelo skill `terminal-browser`
-(`python3 -m http.server <porta> --bind 127.0.0.1` na raiz ou em `dist/`, e
-`terminal-browser open 127.0.0.1:<porta> --split right`; as portas 8765 e 8931 já têm outros servidores); a ficha abre por endereço:
-`#usina/<CodCEG>`, `#usina/~<índice>` (agregado), `#lt/<i>`, `#se/<i>`, `#gd/<i>`; `?sistema=1` abre o
-painel de operação.
+No automated tests yet. Visual check through the `terminal-browser` skill
+(`python3 -m http.server <port> --bind 127.0.0.1` at the root or in `dist/`, then
+`terminal-browser open 127.0.0.1:<port> --split right`; ports 8765 and 8931 already have other
+servers). A card opens by address: `#usina/<CodCEG>`, `#usina/~<index>` (aggregate), `#lt/<i>`,
+`#se/<i>`, `#gd/<i>`; `?sistema=1` opens the operation panel.

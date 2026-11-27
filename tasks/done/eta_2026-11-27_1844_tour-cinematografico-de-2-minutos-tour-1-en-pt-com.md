@@ -1,4 +1,4 @@
-# Tour cinematográfico de 2 minutos (?tour=1), EN/PT, com fatos conferidos
+# Two-minute cinematic tour (?tour=1), EN/PT, with checked facts
 
 - Outcome: session ended (other) before every task was done
 - Tasks: 1/5 done
@@ -8,8 +8,8 @@
 
 | | Task | Estimated | Re-estimated | Took | × |
 |---|---|---|---|---|---|
-| ✓ | Levantar e conferir por duas vias os fatos das cenas | 8–15 min |  | 2 min | 0.2× |
-| ○ | &nbsp;&nbsp;design/tour.json (EN/PT) + design/tour.md (fontes) | 5–10 min |  | — | — |
-| ○ | &nbsp;&nbsp;&nbsp;&nbsp;pipeline/tour.js: faixas, legenda, câmera, camadas, controles, restauração | 15–30 min |  | — | — |
-| ○ | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Ajustar câmeras olhando capturas (desktop e celular) | 8–15 min |  | — | — |
-| ○ | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Docs, commit, push e conferir no ar | 4–8 min |  | — | — |
+| ✓ | Gather the scene facts and check them two ways | 8–15 min |  | 2 min | 0.2× |
+| ○ | &nbsp;&nbsp;design/tour.json (EN/PT) + design/tour.md (sources) | 5–10 min |  | — | — |
+| ○ | &nbsp;&nbsp;&nbsp;&nbsp;pipeline/tour.js: bands, caption, camera, layers, controls, restore | 15–30 min |  | — | — |
+| ○ | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tune the cameras from screenshots (desktop and mobile) | 8–15 min |  | — | — |
+| ○ | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Docs, commit, push and check live | 4–8 min |  | — | — |

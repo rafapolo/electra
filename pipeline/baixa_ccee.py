@@ -12,7 +12,7 @@ alfanuméricos, como no resto do pipeline):
   emi    emissão estimada, kt CO2e, no último ano do SEEG: geração ONS da usina no ano × fator do
          município (emissão de serviço público do SEEG ÷ geração fóssil ONS das usinas do
          município). Só onde o fator dá entre 0,2 e 1,6 t/MWh (gás a carvão); conferido em
-         tasks/proximas-camadas.md (correlação 0,99 por ano e 0,91 por município).
+         tasks/next-layers.md (correlação 0,99 por ano e 0,91 por município).
 
 Os valores em R$ vão como estão; a página converte para US$ no inglês pela PTAX média dos mesmos
 12 meses (`usd12`). Saída: ccee_usinas.json — {usd12, ano_emi, u: {ceg14: {...}}}."""

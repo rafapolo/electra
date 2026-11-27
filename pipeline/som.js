@@ -14,7 +14,7 @@
     let ligado = true;
     try { ligado = localStorage.getItem(CHAVE) !== 'off'; } catch (e) {}
     let redeF, redeG, proximo = 0;
-    let ac = null, saida, bus, molhado, padBus, padF, ruido, tex = null, hum = null, vozes = [], brilho = null, ativo = false;
+    let ac = null, altura, saida, bus, molhado, padBus, padF, ruido, tex = null, hum = null, vozes = [], brilho = null, ativo = false;
     const hz = m => 440 * 2 ** ((m - 69) / 12);
     // acordes em ré (raiz D3 = 50), um por cena, e a escala das notas soltas
     const CENAS = {
@@ -44,7 +44,7 @@
       teto.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 1.2) / Math.tanh(1.2));
       const trim = ac.createGain(); trim.gain.value = 0.5;
       saida = ac.createGain(); saida.gain.value = 0;
-      saida.connect(hp); hp.connect(comp); comp.connect(lim); lim.connect(trim); trim.connect(teto); teto.connect(ac.destination);
+      altura = ac.createGain(); altura.gain.value = 0.3; saida.connect(hp); hp.connect(comp); comp.connect(lim); lim.connect(altura); altura.connect(trim); trim.connect(teto); teto.connect(ac.destination);
       // a sala: ruído que morre em 3 s, agudo primeiro
       const sr = ac.sampleRate, n = Math.round(sr * 3), ir = ac.createBuffer(2, n, sr);
       for (let c = 0; c < 2; c++) {
@@ -156,6 +156,11 @@
     /* quanto mais perto, mais ruído elétrico: p ∈ [0, 1] vem do mapa (zoom × linhas de alta
        tensão perto do centro da tela, pesadas pela tensão). Volume e brilho do zumbido sobem
        com p, e as faíscas ficam mais frequentes. */
+    // volume pelo zoom: de longe (Brasil inteiro) sutil, chegando perto sobe até o cheio
+    function zoom(pz) {
+      if (!ac) return;
+      altura.gain.setTargetAtTime(0.3 + 0.7 * Math.min(1, Math.max(0, pz) / 0.7), ac.currentTime, 0.6);
+    }
     function perto(p) {
       proximo = Math.max(0, Math.min(1, p));
       if (!ac || !ativo) return;
@@ -212,6 +217,7 @@
       cena,
       voo,
       perto,
+      zoom,
       pausa(sim) { if (!ac || !ativo) return; if (sim) ac.suspend(); else if (ligado) ac.resume(); setTimeout(rotulo, 50); },
       sai() {
         if (!ac) return;

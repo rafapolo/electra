@@ -207,6 +207,7 @@
     for (const f of fs) { if (vistas.has(f.properties.i)) continue; vistas.add(f.properties.i); peso += Math.min(800, f.properties.kv) / 500; }
     const perto = Math.min(1, peso / 5);
     Som.perto(pz * (0.25 + 0.75 * perto));
+    Som.zoom(pz);
   }
   map.on('move', () => { if (TOUR.on && !medePendente) { medePendente = true; setTimeout(medeProximidade, 120); } });
 

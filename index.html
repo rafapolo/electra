@@ -214,6 +214,11 @@
   #sistema figcaption b { font-family: var(--mono); color: var(--ink); white-space: nowrap; }
   #sistema svg { width: 100%; height: auto; display: block; }
   #sistema .eixo { fill: var(--ink-3); font: 10px var(--mono); }
+  .tarifas { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 2px; }
+  .tarifas th, .tarifas td { padding: 3px 0; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; }
+  .tarifas td { font-family: var(--mono); }
+  .tarifas th:first-child { text-align: left; color: var(--ink-2); }
+  .tarifas thead th { color: var(--ink-3); font-size: 11px; }
   .chaves { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--ink-2); margin-top: 2px; }
   .chaves i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
   #fecharSis { margin-left: auto; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink-3); padding: 0 6px; border-radius: 6px; }
@@ -639,8 +644,8 @@
       "id": "preco-hora",
       "kicker_en": "Price · hour by hour",
       "kicker": "Preço · hora a hora",
-      "frase": "Desde 2021 o preço muda a cada hora: nos últimos 12 meses o PLD do Sudeste variou em média R$ 270/MWh dentro do mesmo dia. Esse vaivém é o que bateria e carga flexível capturam.",
-      "frase_en": "Since 2021 the price changes every hour: over the last 12 months the Southeast spot price swung by US$ 52/MWh within the same day, on average. That swing is what batteries and flexible load capture.",
+      "frase": "Desde 2021 o preço muda a cada hora: no Sudeste o PLD variou em média R$ 270/MWh no mesmo dia, e às 18h vale o triplo do meio-dia, mas o mercado livre consome só 8% menos. É o vaivém que bateria e carga flexível capturam.",
+      "frase_en": "Since 2021 the price changes hourly: the Southeast spot price swings US$ 52/MWh a day, and at 6 pm it is triple midday, yet the free market uses only 8% less. That is what batteries and flexible load capture.",
       "camera": {
         "center": [
           -46.6,
@@ -666,7 +671,7 @@
         "sistema": true,
         "sub": "SE",
         "janela": 3,
-        "foco": "g7"
+        "foco": "g10"
       }
     },
     {
@@ -781,7 +786,7 @@
   ]
 }
 </script>
-<script id="dados" type="application/json">{"maplibre": "dados/maplibre-gl-4.7.1.e877fe22.js", "maplibreCss": "dados/maplibre-gl-4.7.1.576b085f.css", "dUf": "dados/uf.0b2b6ee1.json.gz", "dUsinas": "dados/usinas.16212017.json.gz", "dRede": "dados/rede.e6e79673.json.gz", "dGeracao": "dados/geracao.5573dd05.json.gz", "dGd": "dados/gd.f1f07ae7.json.gz", "dSin": "dados/sin.3dc761ac.json.gz", "dCcee": "dados/ccee.8f5cf293.json.gz", "fonte": "dados/mono.4828df64.woff2"}</script>
+<script id="dados" type="application/json">{"maplibre": "dados/maplibre-gl-4.7.1.e877fe22.js", "maplibreCss": "dados/maplibre-gl-4.7.1.576b085f.css", "dUf": "dados/uf.0b2b6ee1.json.gz", "dUsinas": "dados/usinas.16212017.json.gz", "dRede": "dados/rede.e6e79673.json.gz", "dGeracao": "dados/geracao.5573dd05.json.gz", "dGd": "dados/gd.f1f07ae7.json.gz", "dSin": "dados/sin.e378d5fc.json.gz", "dCcee": "dados/ccee.8f5cf293.json.gz", "dDist": "dados/dist.8feb9ea6.json.gz", "fonte": "dados/mono.4828df64.woff2"}</script>
 <script>
 (async function () {
   'use strict';
@@ -803,6 +808,13 @@ const I18N = {
     busca: 'Buscar usina, subestação ou município',
     buscaRot: 'Buscar',
     camadas: 'Camadas',
+    distH: a => `Distribuidora · ${a}`, a4Razao: 'ponta ÷ fora ponta, média tensão', decAno: a => `DEC ${a}: horas sem luz por consumidor`,
+    fecAno: a => `FEC ${a}: interrupções por consumidor`, a4Verde: 'A4 Verde', b3Branca: 'B3 Branca',
+    posto: { ponta: 'ponta', inter: 'intermediário', fora: 'fora ponta', conv: 'B3 convencional' },
+    distNota: (dec, fec, a) => `Distribuidora com mais instalações de GD no município (aproximação: a área de concessão vem depois). A4 Verde: média tensão, comércio e indústria; B3 Branca: baixa tensão com preço por horário. Tarifa homologada pela ANEEL em vigor, TUSD + TE, sem impostos nem bandeira. Brasil em ${a}: DEC ${dec} h e FEC ${fec}, ponderados pelos consumidores.`,
+    tarVencida: d => `A revisão tarifária venceu em ${d} e a nova ainda não foi publicada: estes são os valores anteriores.`,
+    g10: 'Dia típico: mercado livre × PLD', perfil18: x => `PLD às 18h: ${x}× o do meio-dia`,
+    perfilCarga: 'consumo do mercado livre', perfilPld: 'PLD', perfilNota: (c, a, b) => `% da média do dia, por hora. Às 18h o mercado livre consome só ${c}% menos que ao meio-dia. Consumidor livre e especial, ${a} a ${b}`,
     notasH: 'Sobre o Electra', sobreBt: 'Sobre',
     notasComoLer: 'Como ler o mapa', notasFontes: 'Fontes',
     notaAprox: n => `${n} usinas sem coordenada válida no SIGA aparecem na sede do município, marcadas na ficha como posição aproximada.`,
@@ -910,6 +922,13 @@ const I18N = {
     busca: 'Search a plant, substation or municipality',
     buscaRot: 'Search',
     camadas: 'Layers',
+    distH: a => `Utility · ${a}`, a4Razao: 'peak ÷ off-peak, medium voltage', decAno: a => `DEC ${a}: outage hours per customer`,
+    fecAno: a => `FEC ${a}: outages per customer`, a4Verde: 'A4 Green', b3Branca: 'B3 White',
+    posto: { ponta: 'peak', inter: 'shoulder', fora: 'off-peak', conv: 'B3 conventional' },
+    distNota: (dec, fec, a) => `The utility with the most distributed-generation installations in the municipality (an approximation until the concession areas arrive). A4 Green: medium voltage, commerce and industry; B3 White: low voltage with time-of-use prices. ANEEL-approved tariff in force, TUSD + TE, before taxes and tariff flags, in US$ at the 12-month average PTAX rate. Brazil in ${a}: DEC ${dec} h and FEC ${fec}, weighted by customers.`,
+    tarVencida: d => `The tariff review expired on ${d} and the new one is not published yet: these are the previous values.`,
+    g10: 'Typical day: free market × spot price', perfil18: x => `6 pm spot price: ${x}× midday`,
+    perfilCarga: 'free-market consumption', perfilPld: 'spot price (PLD)', perfilNota: (c, a, b) => `% of the daily mean, by hour. At 6 pm the free market uses only ${c}% less than at midday. Free and special consumers, ${a} to ${b}`,
     notasH: 'About Electra', sobreBt: 'About',
     notasComoLer: 'How to read the map', notasFontes: 'Sources',
     notaAprox: n => `${n} plants with no valid coordinate in SIGA are placed at their municipal seat, flagged as approximate in their card.`,
@@ -1149,6 +1168,8 @@ const COMB_EN = {
   const precisaSin = async () => SIN || (SIN = await sobDemanda('dSin'));
   let CCEE = null;
   const precisaCcee = async () => CCEE || (CCEE = DADOS.dCcee ? await sobDemanda('dCcee') : { u: {} });
+  let DIST = null;
+  const precisaDist = async () => DIST || (DIST = DADOS.dDist ? await sobDemanda('dDist') : { d: {} });
 
   /* ---------- mapa ---------- */
   const corKv = () => ['step', ['get', 'kv'], cor('--kv-0'), 300, cor('--kv-1'), 400, cor('--kv-2'), 480, cor('--kv-3'), 590, cor('--kv-4')];
@@ -1239,7 +1260,7 @@ const COMB_EN = {
     // no ocioso, adianta o que o primeiro clique vai pedir; com economia de dados ou rede lenta, não:
     // cada bloco baixa só quando alguém o pede
     const rede = navigator.connection, poupa = rede && (rede.saveData || /(^|-)2g$|^3g$/.test(rede.effectiveType || ''));
-    if (!poupa) map.once('idle', () => { const ocioso = window.requestIdleCallback || (f => setTimeout(f, 300)); ocioso(() => { precisaGer(); precisaGd(); precisaSin(); precisaCcee(); }); });
+    if (!poupa) map.once('idle', () => { const ocioso = window.requestIdleCallback || (f => setTimeout(f, 300)); ocioso(() => { precisaGer(); precisaGd(); precisaSin(); precisaCcee(); precisaDist(); }); });
   });
 
   /* ---------- camadas e filtros ---------- */
@@ -1396,7 +1417,27 @@ const COMB_EN = {
         <dt>${t('residenciais')}</dt><dd class="num">${fmt(res * 100, 0)}${t('dasInst')}</dd>
         <dt>${t('ucCred')}</dt><dd class="num">${fmt(GD.uc[i])}</dd>
         <dt>${t('distribuidora')}</dt><dd>${esc(GD.ag[i])}</dd></dl>
-      <p class="nota">${t('gdNota')}</p>`;
+      <p class="nota">${t('gdNota')}</p>${fichaDist(GD.ag[i])}`;
+  }
+  /* distribuidora dominante do município (pela GD): tarifa em vigor e continuidade do último ano inteiro;
+     R$ no português, US$ no inglês pela PTAX média de 12 meses (usd12 do próprio bloco) */
+  function fichaDist(ag) {
+    const d = DIST?.d?.[ag];
+    if (!d) return '';
+    const u = DIST.usd12, cx = [];
+    if (d.a4p && d.a4f) cx.push(`<div><b>${fmt(d.a4p / d.a4f, 1)}×</b><small>${t('a4Razao')}</small></div>`);
+    if (d.dec != null) cx.push(`<div><b>${fmt(d.dec, 1)} h</b><small>${t('decAno', DIST.ano)}</small></div>`);
+    if (d.fec != null) cx.push(`<div><b>${fmt(d.fec, 1)}</b><small>${t('fecAno', DIST.ano)}</small></div>`);
+    // tabela posto × modalidade, em R$/MWh (US$/MWh no inglês)
+    const n = v => v == null ? '—' : fmt(L === 'en' && u ? v / u : v, 0);
+    const linhas = [['ponta', d.a4p, d.b3p], ['inter', null, d.b3i], ['fora', d.a4f, d.b3f], ['conv', null, d.b3c]]
+      .filter(([, a, b]) => a != null || b != null)
+      .map(([k, a, b]) => `<tr><th>${t('posto')[k]}</th><td>${n(a)}</td><td>${n(b)}</td></tr>`).join('');
+    const tabela = linhas ? `<table class="tarifas"><thead><tr><th>${t('porMwh')}</th><th>${t('a4Verde')}</th><th>${t('b3Branca')}</th></tr></thead><tbody>${linhas}</tbody></table>` : '';
+    const ate = d.ate ? ' ' + t('tarVencida', new Date(d.ate + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' })) : '';
+    return `<div class="serie"><h2 style="margin-top:4px">${t('distH', esc(ag))}</h2>
+      ${cx.length ? `<div class="destaque">${cx.join('')}</div>` : ''}${tabela}
+      <p class="nota">${t('distNota', fmt(DIST.br.dec, 1), fmt(DIST.br.fec, 1), DIST.ano)}${ate}</p></div>`;
   }
   const FICHAS = { usina: fichaUsina, lt: fichaLt, se: fichaSe, gd: fichaGd };
   function geomDe(tipo, i) {
@@ -1410,7 +1451,7 @@ const COMB_EN = {
   const folga = () => CELULAR.matches ? { top: 60, bottom: Math.round(innerHeight * 0.55), left: 30, right: 30 } : { top: 80, bottom: 80, left: 360, right: 400 };
   async function abre(tipo, i, voa) {
     if (tipo === 'usina') await Promise.all([precisaGer(), precisaCcee()]);
-    if (tipo === 'gd') await precisaGd();
+    if (tipo === 'gd') await Promise.all([precisaGd(), precisaDist()]);
     atual = { tipo, i };
     if (CELULAR.matches) recolhe(true);
     const f = $('#ficha');
@@ -1538,6 +1579,17 @@ const COMB_EN = {
     const r = ref != null ? `<line x1="${pe}" x2="${W - pd}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>` : '';
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unid}">${marcas}${corpo}${r}${anos}</svg>`;
   }
+  /* o dia típico em 24 horas: consumo do mercado livre e PLD, cada um como % da própria média do dia */
+  function perfil24(series) {
+    const W = 360, H = 120, pe = 46, pd = 6, pt = 6, pb = 16, x = h => pe + (W - pe - pd) * h / 23;
+    const vs = series.flatMap(s => s.v); let mn = Math.min(...vs, 100), mx = Math.max(...vs, 100);
+    mn = Math.floor(mn / 10) * 10; mx = Math.ceil(mx / 10) * 10;
+    const y = v => pt + (H - pt - pb) * (1 - (v - mn) / ((mx - mn) || 1));
+    const corpo = series.map(s => `<path d="${s.v.map((v, h) => (h ? 'L' : 'M') + x(h).toFixed(1) + ' ' + y(v).toFixed(1)).join('')}" fill="none" stroke="${s.cor}" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
+    const marcas = [mn, 100, mx].map(v => `<line x1="${pe}" x2="${W - pd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"${v === 100 ? ' stroke-dasharray="3 3"' : ''}/><text class="eixo" x="${pe - 4}" y="${y(v) + 3}" text-anchor="end">${fmt(v, 0)}%</text>`).join('');
+    const horas = [0, 6, 12, 18, 23].map(h => `<text class="eixo" x="${x(h)}" y="${H - 3}" text-anchor="${h === 23 ? 'end' : 'middle'}">${h}h</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="%">${marcas}${corpo}${horas}</svg>`;
+  }
   const ultimo = v => { for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return [v[i], M[i]]; return [null, null]; };
   const mesBr = m => m ? new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }) : '';
   function montaSistema() {
@@ -1578,6 +1630,18 @@ const COMB_EN = {
       `<figure data-g="g7"><figcaption><span>${t('g7')}</span><b>${t('amp12', t('moeda') + ' ' + fmt(amp12, 0))}</b></figcaption>
         ${grafico({ series: (subSel === 'SIN' ? ['SE', 'S', 'NE', 'N'] : [subSel]).map((k, j) => ({ v: dol(SIN.sub[k].amp), cor: subSel === 'SIN' ? CORES4[j] : 'var(--accent)' })), unid: t('porMwh'), i0: ini21 })}
         <div class="chaves">${subSel === 'SIN' ? t('cmoSub').map((r, j) => `<span><i style="background:${CORES4[j]}"></i>${r}</span>`).join('') : ''}<span>${t('ampNota')}</span></div></figure>`,
+      ...(() => {   // curva do dia (CCEE): mercado livre × PLD; o SIN soma o consumo e pondera o PLD por ele
+        const P = SIN.perfil;
+        if (!P) return [];
+        const ks = subSel === 'SIN' ? ['SE', 'S', 'NE', 'N'] : [subSel];
+        const car = [...Array(24).keys()].map(h => ks.reduce((a, k) => a + P[k].carga[h], 0));
+        const pld = [...Array(24).keys()].map(h => ks.reduce((a, k) => a + P[k].carga[h] * P[k].pld[h], 0) / car[h]);
+        const pct = v => { const m = v.reduce((a, b) => a + b, 0) / 24; return v.map(x => 100 * x / m); };
+        const mes = a => mesBr(String(a).slice(0, 4) + '-' + String(a).slice(4, 6));
+        return [`<figure data-g="g10"><figcaption><span>${t('g10')}</span><b>${t('perfil18', fmt(pld[18] / pld[12], 1))}</b></figcaption>
+          ${perfil24([{ v: pct(car), cor: 'var(--ink)' }, { v: pct(pld), cor: 'var(--accent)' }])}
+          <div class="chaves"><span><i style="background:var(--ink);height:2px"></i>${t('perfilCarga')}</span><span><i style="background:var(--accent);height:2px"></i>${t('perfilPld')}</span><span>${t('perfilNota', fmt(100 * (car[12] - car[18]) / car[12], 0), mes(P.jan[0]), mes(P.jan[1]))}</span></div></figure>`];
+      })(),
       `<figure><figcaption><span>${t('g4')}</span><b>${t('corte12', fmt(cort12[0], 0), fmt(cort12[1], 0))}</b></figcaption>
         ${grafico({ series: [{ v: te, cor: 'var(--f-eol)' }, { v: ts, cor: 'var(--f-ufv)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
         <div class="chaves"><span><i style="background:var(--f-eol)"></i>${t('eolDesde')}</span><span><i style="background:var(--f-ufv)"></i>${t('solDesde')}</span></div></figure>`,

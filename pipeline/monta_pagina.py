@@ -55,7 +55,7 @@ arquivos = {
     "dGd": bloco("gd", "gd.json"),
     "dSin": bloco("sin", "sin.json"),
 }
-for opcional, origem in (("dCcee", "ccee_usinas.json"),):
+for opcional, origem in (("dCcee", "ccee_usinas.json"), ("dDist", "distribuidoras.json")):
     if (S / origem).exists():
         arquivos[opcional] = bloco(opcional[1:].lower(), origem)
 # a fonte mono (woff2 variável) sai do HTML: arquivo próprio, guardado entre deploys
@@ -96,8 +96,9 @@ DESCRICAO = {
     "dGeracao": "monthly generation per plant since 2000 (ONS), keyed by CEG",
     "dGd": "distributed generation per municipality (ANEEL), no per-consumer data",
     "dSin": "system operation per subsystem and month: load, generation by source, reservoirs, CMO, PLD, "
-            "same-day PLD swing, free market, curtailment, exchange, PTAX, emissions (ONS, CCEE, BCB, SEEG)",
+            "same-day PLD swing, free-market daily curve, free market, curtailment, exchange, PTAX, emissions (ONS, CCEE, BCB, SEEG)",
     "dCcee": "plant card extras by CEG: physical guarantee, CVU, live auctions, CCC, estimated emissions (CCEE, SEEG)",
+    "dDist": "dominant utility per municipality: tariff in force (A4 Green, B3 White and conventional) and DEC/FEC of the last full year (ANEEL)",
     "fonte": "mono variable font (woff2)",
 }
 linhas = [f"| `{Path(c).name}` | `{k}` | {(RAIZ / c).stat().st_size / 1e3:,.0f} kB | {DESCRICAO.get(k, '')} |"

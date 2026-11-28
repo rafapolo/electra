@@ -209,6 +209,11 @@
   #sistema figcaption b { font-family: var(--mono); color: var(--ink); white-space: nowrap; }
   #sistema svg { width: 100%; height: auto; display: block; }
   #sistema .eixo { fill: var(--ink-3); font: 10px var(--mono); }
+  .tarifas { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 2px; }
+  .tarifas th, .tarifas td { padding: 3px 0; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; }
+  .tarifas td { font-family: var(--mono); }
+  .tarifas th:first-child { text-align: left; color: var(--ink-2); }
+  .tarifas thead th { color: var(--ink-3); font-size: 11px; }
   .chaves { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--ink-2); margin-top: 2px; }
   .chaves i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
   #fecharSis { margin-left: auto; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink-3); padding: 0 6px; border-radius: 6px; }
@@ -593,6 +598,8 @@
   const precisaSin = async () => SIN || (SIN = await sobDemanda('dSin'));
   let CCEE = null;
   const precisaCcee = async () => CCEE || (CCEE = DADOS.dCcee ? await sobDemanda('dCcee') : { u: {} });
+  let DIST = null;
+  const precisaDist = async () => DIST || (DIST = DADOS.dDist ? await sobDemanda('dDist') : { d: {} });
 
   /* ---------- mapa ---------- */
   const corKv = () => ['step', ['get', 'kv'], cor('--kv-0'), 300, cor('--kv-1'), 400, cor('--kv-2'), 480, cor('--kv-3'), 590, cor('--kv-4')];
@@ -683,7 +690,7 @@
     // no ocioso, adianta o que o primeiro clique vai pedir; com economia de dados ou rede lenta, não:
     // cada bloco baixa só quando alguém o pede
     const rede = navigator.connection, poupa = rede && (rede.saveData || /(^|-)2g$|^3g$/.test(rede.effectiveType || ''));
-    if (!poupa) map.once('idle', () => { const ocioso = window.requestIdleCallback || (f => setTimeout(f, 300)); ocioso(() => { precisaGer(); precisaGd(); precisaSin(); precisaCcee(); }); });
+    if (!poupa) map.once('idle', () => { const ocioso = window.requestIdleCallback || (f => setTimeout(f, 300)); ocioso(() => { precisaGer(); precisaGd(); precisaSin(); precisaCcee(); precisaDist(); }); });
   });
 
   /* ---------- camadas e filtros ---------- */
@@ -840,7 +847,27 @@
         <dt>${t('residenciais')}</dt><dd class="num">${fmt(res * 100, 0)}${t('dasInst')}</dd>
         <dt>${t('ucCred')}</dt><dd class="num">${fmt(GD.uc[i])}</dd>
         <dt>${t('distribuidora')}</dt><dd>${esc(GD.ag[i])}</dd></dl>
-      <p class="nota">${t('gdNota')}</p>`;
+      <p class="nota">${t('gdNota')}</p>${fichaDist(GD.ag[i])}`;
+  }
+  /* distribuidora dominante do município (pela GD): tarifa em vigor e continuidade do último ano inteiro;
+     R$ no português, US$ no inglês pela PTAX média de 12 meses (usd12 do próprio bloco) */
+  function fichaDist(ag) {
+    const d = DIST?.d?.[ag];
+    if (!d) return '';
+    const u = DIST.usd12, cx = [];
+    if (d.a4p && d.a4f) cx.push(`<div><b>${fmt(d.a4p / d.a4f, 1)}×</b><small>${t('a4Razao')}</small></div>`);
+    if (d.dec != null) cx.push(`<div><b>${fmt(d.dec, 1)} h</b><small>${t('decAno', DIST.ano)}</small></div>`);
+    if (d.fec != null) cx.push(`<div><b>${fmt(d.fec, 1)}</b><small>${t('fecAno', DIST.ano)}</small></div>`);
+    // tabela posto × modalidade, em R$/MWh (US$/MWh no inglês)
+    const n = v => v == null ? '—' : fmt(L === 'en' && u ? v / u : v, 0);
+    const linhas = [['ponta', d.a4p, d.b3p], ['inter', null, d.b3i], ['fora', d.a4f, d.b3f], ['conv', null, d.b3c]]
+      .filter(([, a, b]) => a != null || b != null)
+      .map(([k, a, b]) => `<tr><th>${t('posto')[k]}</th><td>${n(a)}</td><td>${n(b)}</td></tr>`).join('');
+    const tabela = linhas ? `<table class="tarifas"><thead><tr><th>${t('porMwh')}</th><th>${t('a4Verde')}</th><th>${t('b3Branca')}</th></tr></thead><tbody>${linhas}</tbody></table>` : '';
+    const ate = d.ate ? ' ' + t('tarVencida', new Date(d.ate + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' })) : '';
+    return `<div class="serie"><h2 style="margin-top:4px">${t('distH', esc(ag))}</h2>
+      ${cx.length ? `<div class="destaque">${cx.join('')}</div>` : ''}${tabela}
+      <p class="nota">${t('distNota', fmt(DIST.br.dec, 1), fmt(DIST.br.fec, 1), DIST.ano)}${ate}</p></div>`;
   }
   const FICHAS = { usina: fichaUsina, lt: fichaLt, se: fichaSe, gd: fichaGd };
   function geomDe(tipo, i) {
@@ -854,7 +881,7 @@
   const folga = () => CELULAR.matches ? { top: 60, bottom: Math.round(innerHeight * 0.55), left: 30, right: 30 } : { top: 80, bottom: 80, left: 360, right: 400 };
   async function abre(tipo, i, voa) {
     if (tipo === 'usina') await Promise.all([precisaGer(), precisaCcee()]);
-    if (tipo === 'gd') await precisaGd();
+    if (tipo === 'gd') await Promise.all([precisaGd(), precisaDist()]);
     atual = { tipo, i };
     if (CELULAR.matches) recolhe(true);
     const f = $('#ficha');
@@ -982,6 +1009,17 @@
     const r = ref != null ? `<line x1="${pe}" x2="${W - pd}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>` : '';
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unid}">${marcas}${corpo}${r}${anos}</svg>`;
   }
+  /* o dia típico em 24 horas: consumo do mercado livre e PLD, cada um como % da própria média do dia */
+  function perfil24(series) {
+    const W = 360, H = 120, pe = 46, pd = 6, pt = 6, pb = 16, x = h => pe + (W - pe - pd) * h / 23;
+    const vs = series.flatMap(s => s.v); let mn = Math.min(...vs, 100), mx = Math.max(...vs, 100);
+    mn = Math.floor(mn / 10) * 10; mx = Math.ceil(mx / 10) * 10;
+    const y = v => pt + (H - pt - pb) * (1 - (v - mn) / ((mx - mn) || 1));
+    const corpo = series.map(s => `<path d="${s.v.map((v, h) => (h ? 'L' : 'M') + x(h).toFixed(1) + ' ' + y(v).toFixed(1)).join('')}" fill="none" stroke="${s.cor}" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
+    const marcas = [mn, 100, mx].map(v => `<line x1="${pe}" x2="${W - pd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"${v === 100 ? ' stroke-dasharray="3 3"' : ''}/><text class="eixo" x="${pe - 4}" y="${y(v) + 3}" text-anchor="end">${fmt(v, 0)}%</text>`).join('');
+    const horas = [0, 6, 12, 18, 23].map(h => `<text class="eixo" x="${x(h)}" y="${H - 3}" text-anchor="${h === 23 ? 'end' : 'middle'}">${h}h</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="%">${marcas}${corpo}${horas}</svg>`;
+  }
   const ultimo = v => { for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return [v[i], M[i]]; return [null, null]; };
   const mesBr = m => m ? new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }) : '';
   function montaSistema() {
@@ -1022,6 +1060,18 @@
       `<figure data-g="g7"><figcaption><span>${t('g7')}</span><b>${t('amp12', t('moeda') + ' ' + fmt(amp12, 0))}</b></figcaption>
         ${grafico({ series: (subSel === 'SIN' ? ['SE', 'S', 'NE', 'N'] : [subSel]).map((k, j) => ({ v: dol(SIN.sub[k].amp), cor: subSel === 'SIN' ? CORES4[j] : 'var(--accent)' })), unid: t('porMwh'), i0: ini21 })}
         <div class="chaves">${subSel === 'SIN' ? t('cmoSub').map((r, j) => `<span><i style="background:${CORES4[j]}"></i>${r}</span>`).join('') : ''}<span>${t('ampNota')}</span></div></figure>`,
+      ...(() => {   // curva do dia (CCEE): mercado livre × PLD; o SIN soma o consumo e pondera o PLD por ele
+        const P = SIN.perfil;
+        if (!P) return [];
+        const ks = subSel === 'SIN' ? ['SE', 'S', 'NE', 'N'] : [subSel];
+        const car = [...Array(24).keys()].map(h => ks.reduce((a, k) => a + P[k].carga[h], 0));
+        const pld = [...Array(24).keys()].map(h => ks.reduce((a, k) => a + P[k].carga[h] * P[k].pld[h], 0) / car[h]);
+        const pct = v => { const m = v.reduce((a, b) => a + b, 0) / 24; return v.map(x => 100 * x / m); };
+        const mes = a => mesBr(String(a).slice(0, 4) + '-' + String(a).slice(4, 6));
+        return [`<figure data-g="g10"><figcaption><span>${t('g10')}</span><b>${t('perfil18', fmt(pld[18] / pld[12], 1))}</b></figcaption>
+          ${perfil24([{ v: pct(car), cor: 'var(--ink)' }, { v: pct(pld), cor: 'var(--accent)' }])}
+          <div class="chaves"><span><i style="background:var(--ink);height:2px"></i>${t('perfilCarga')}</span><span><i style="background:var(--accent);height:2px"></i>${t('perfilPld')}</span><span>${t('perfilNota', fmt(100 * (car[12] - car[18]) / car[12], 0), mes(P.jan[0]), mes(P.jan[1]))}</span></div></figure>`];
+      })(),
       `<figure><figcaption><span>${t('g4')}</span><b>${t('corte12', fmt(cort12[0], 0), fmt(cort12[1], 0))}</b></figcaption>
         ${grafico({ series: [{ v: te, cor: 'var(--f-eol)' }, { v: ts, cor: 'var(--f-ufv)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
         <div class="chaves"><span><i style="background:var(--f-eol)"></i>${t('eolDesde')}</span><span><i style="background:var(--f-ufv)"></i>${t('solDesde')}</span></div></figure>`,

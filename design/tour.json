@@ -182,8 +182,8 @@
       "id": "preco-hora",
       "kicker_en": "Price · hour by hour",
       "kicker": "Preço · hora a hora",
-      "frase": "Desde 2021 o preço muda a cada hora: nos últimos 12 meses o PLD do Sudeste variou em média R$ 270/MWh dentro do mesmo dia. Esse vaivém é o que bateria e carga flexível capturam.",
-      "frase_en": "Since 2021 the price changes every hour: over the last 12 months the Southeast spot price swung by US$ 52/MWh within the same day, on average. That swing is what batteries and flexible load capture.",
+      "frase": "Desde 2021 o preço muda a cada hora: no Sudeste o PLD variou em média R$ 270/MWh no mesmo dia, e às 18h vale o triplo do meio-dia, mas o mercado livre consome só 8% menos. É o vaivém que bateria e carga flexível capturam.",
+      "frase_en": "Since 2021 the price changes hourly: the Southeast spot price swings US$ 52/MWh a day, and at 6 pm it is triple midday, yet the free market uses only 8% less. That is what batteries and flexible load capture.",
       "camera": {
         "center": [
           -46.6,
@@ -209,7 +209,7 @@
         "sistema": true,
         "sub": "SE",
         "janela": 3,
-        "foco": "g7"
+        "foco": "g10"
       }
     },
     {

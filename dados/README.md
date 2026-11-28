@@ -19,8 +19,9 @@ is left out of the manifest.
 | `rede.e6e79673.json.gz` | `dRede` | 172 kB | transmission lines (EPE route + ONS attributes) and substations, existing and planned |
 | `geracao.5573dd05.json.gz` | `dGeracao` | 130 kB | monthly generation per plant since 2000 (ONS), keyed by CEG |
 | `gd.f1f07ae7.json.gz` | `dGd` | 164 kB | distributed generation per municipality (ANEEL), no per-consumer data |
-| `sin.3dc761ac.json.gz` | `dSin` | 29 kB | system operation per subsystem and month: load, generation by source, reservoirs, CMO, PLD, same-day PLD swing, free market, curtailment, exchange, PTAX, emissions (ONS, CCEE, BCB, SEEG) |
+| `sin.e378d5fc.json.gz` | `dSin` | 29 kB | system operation per subsystem and month: load, generation by source, reservoirs, CMO, PLD, same-day PLD swing, free-market daily curve, free market, curtailment, exchange, PTAX, emissions (ONS, CCEE, BCB, SEEG) |
 | `ccee.8f5cf293.json.gz` | `dCcee` | 27 kB | plant card extras by CEG: physical guarantee, CVU, live auctions, CCC, estimated emissions (CCEE, SEEG) |
+| `dist.8feb9ea6.json.gz` | `dDist` | 4 kB | dominant utility per municipality: tariff in force (A4 Green, B3 White and conventional) and DEC/FEC of the last full year (ANEEL) |
 | `mono.4828df64.woff2` | `fonte` | 28 kB | mono variable font (woff2) |
 
 Sources: ANEEL, ONS, EPE, CCEE, SEEG, Banco Central (PTAX) and IBGE open data, read from the

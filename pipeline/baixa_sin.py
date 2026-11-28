@@ -13,7 +13,8 @@ Da CCEE (br_ccee_dadosabertos): PLD médio por submercado, amplitude diária do 
 Do SEEG: emissões anuais da geração de eletricidade.
 
 Saída: sin.json — {meses: ['AAAA-MM'…], sub: {N|NE|S|SE|SIN: {serie: [valor por mês]}}, pais: {…},
-acl: [%], usd: [R$/US$], emis: {anos, pub, tot} em Mt CO2e}."""
+acl: [%], usd: [R$/US$], emis: {anos, pub, tot} em Mt CO2e,
+perfil: {jan, usd, SE|S|NE|N: {carga[24] MWmed, pld[24] R$/MWh, pond, media, caras, pico4, dias}}}."""
 import json
 from pathlib import Path
 
@@ -65,6 +66,36 @@ HAVING count(*) >= 28""")
 acl = consulta(f"""SELECT printf('%04d-%02d', MES_REFERENCIA // 100, MES_REFERENCIA % 100) m,
   round(100 * sum(CONSUMO_TOTAL_ACL) / sum(CONSUMO_TOTAL_ACL + CONSUMO_TOTAL_ACR), 1) acl
 FROM {C('consumo_mensal_ambiente_comercializacao')} GROUP BY ALL""")
+# curva do dia do mercado livre (consumidor livre + especial, CCEE consumo_horario_perfil_agente) e o PLD
+# horário na mesma janela: os 12 últimos meses com consumo publicado. Agregado no beelink por submercado e
+# hora; nada por carga sai daqui (a tabela traz nome e CNPJ de cada unidade). Hora 0 = 00h–01h nas duas.
+jc = consulta(f"SELECT max(MES_REFERENCIA) m FROM {C('consumo_horario_perfil_agente')}")[0]["m"]
+jc0 = (jc // 100 - 1) * 100 + jc % 100 + 1 if jc % 100 < 12 else (jc // 100) * 100 + 1
+perfil_q = consulta(f"""WITH c AS (SELECT {SUBM} s, DATA d, PERIODO_COMERCIALIZACAO h, sum(CONSUMO_CARGA_AJUSTADO) mwh
+    FROM {C('consumo_horario_perfil_agente')}
+    WHERE MES_REFERENCIA BETWEEN {jc0} AND {jc} AND CLASSE_PERFIL_AGENTE IN ('Consumidor Livre', 'Consumidor Especial')
+    GROUP BY ALL),
+  p AS (SELECT DISTINCT {SUBM} s, make_date((MES_REFERENCIA // 100)::INT, (MES_REFERENCIA % 100)::INT, DIA::INT) d, HORA::INT h, PLD_HORA pld
+    FROM {C('pld_horario')} WHERE MES_REFERENCIA BETWEEN {jc0} AND {jc})
+SELECT c.s, c.d, c.h, c.mwh, p.pld FROM c JOIN p USING (s, d, h)""")
+dias = {}
+for r in perfil_q:
+    dias.setdefault(r["s"], set()).add(r["d"])
+perfil = {"jan": [jc0, jc]}
+for k in ("SE", "S", "NE", "N"):
+    rs = [r for r in perfil_q if r["s"] == k]
+    nd = len(dias[k])
+    car = [sum(r["mwh"] for r in rs if r["h"] == h) / nd for h in range(24)]
+    prc = [sum(r["pld"] for r in rs if r["h"] == h) / len([r for r in rs if r["h"] == h]) for h in range(24)]
+    tot = sum(r["mwh"] for r in rs)
+    pond = sum(r["mwh"] * r["pld"] for r in rs) / tot            # o que o consumo livre pagaria ao PLD, hora a hora
+    media = sum(r["pld"] for r in rs) / len(rs)                  # média simples das horas
+    caras = sorted(range(24), key=lambda h: -prc[h])[:4]
+    perfil[k] = {"carga": [round(x) for x in car], "pld": [round(x, 1) for x in prc], "pond": round(pond, 1),
+                 "media": round(media, 1), "caras": sorted(caras), "pico4": round(100 * sum(car[h] for h in caras) / sum(car), 1), "dias": nd}
+print(f"curva do mercado livre {jc0}–{jc}: " + "; ".join(
+    f"{k} {sum(perfil[k]['carga']) / 24:,.0f} MWmed, PLD médio {perfil[k]['media']} e ponderado pelo consumo {perfil[k]['pond']}, "
+    f"{perfil[k]['pico4']}% do consumo nas 4 horas mais caras {perfil[k]['caras']}" for k in ("SE", "S", "NE", "N")))
 # dólar: média mensal da PTAX de venda (fechamento), para os preços em US$ na versão em inglês
 usd = consulta(f"""SELECT strftime(data, '%Y-%m') m, round(avg(cotacao_venda), 4) usd
 FROM {pq('br_bcb_ptax/cotacao_dolar_dia')} GROUP BY ALL""")
@@ -116,7 +147,9 @@ for r in pais:
     if r["m"] in ix:
         pa.setdefault(r["p"].strip().title(), [None] * len(meses))[ix[r["m"]]] = r["mw"]
 
-(S / "sin.json").write_text(json.dumps({"meses": meses, "sub": sub, "pais": pa, "acl": livre, "usd": dolar,
+usd_perf = [dolar[ix[m]] for m in meses if jc0 <= int(m[:4]) * 100 + int(m[5:]) <= jc and dolar[ix[m]]]
+perfil["usd"] = round(sum(usd_perf) / len(usd_perf), 4)
+(S / "sin.json").write_text(json.dumps({"meses": meses, "sub": sub, "pais": pa, "acl": livre, "usd": dolar, "perfil": perfil,
     "emis": {"anos": [r["ano"] for r in emis], "pub": [r["pub"] for r in emis], "tot": [r["tot"] for r in emis]}}, separators=(",", ":")))
 print(f"{len(meses)} meses ({meses[0]} → {meses[-1]}), {pouco} subsistema×mês incompletos fora; países: {list(pa)}")
 

@@ -17,9 +17,12 @@ and where it arrives**.
   the CCEE market operator and the SEEG inventory know about the plant (2,970 plants): physical
   guarantee, variable unit cost of thermal plants, live auction contracts and their revenue, the
   generation cost of isolated systems (CCC) and estimated emissions.
+- **Municipality card:** distributed generation, plus the dominant utility’s tariff in force
+  (peak, shoulder and off-peak for medium and low voltage) and its outage indices (DEC/FEC).
 - **System operation panel:** month by month since 2000, per subsystem: load and generation by
   source, reservoirs, marginal cost, spot price (PLD) by submarket, the PLD swing within the same
-  day (since 2021), the share of consumption bought on the free market, wind and solar curtailment,
+  day (since 2021), a typical day of free-market consumption against the hourly spot price, the
+  share of consumption bought on the free market, wind and solar curtailment,
   international exchange and yearly emissions from power generation. Prices are shown in US$ in
   English (converted month by month at the PTAX rate) and in R$ in Portuguese.
 - **[2-minute tour](https://rafapolo.github.io/electra/?tour=):** eleven cinematic scenes about
@@ -28,7 +31,8 @@ and where it arrives**.
   camera nears the high-voltage lines. Every figure is checked two ways against the data
   ([`design/tour.md`](design/tour.md)).
 
-Open data from ANEEL, ONS, EPE, CCEE, SEEG, the Central Bank (PTAX) and IBGE.
+Open data from ANEEL, ONS, EPE, CCEE, SEEG, the Central Bank (PTAX) and IBGE. In English, money is
+in US$: monthly series at each month’s PTAX rate, current values at the 12-month average.
 
 **Privacy.** Of the 22,800 “plants” in ANEEL’s register, 16,033 are individual solar systems of up
 to 10 kW on isolated homes, registered under the resident’s name. On the map they are summed by
@@ -42,6 +46,7 @@ cd pipeline
 python3 baixa_base.py && python3 baixa_usinas.py && python3 baixa_rede.py
 python3 baixa_geracao.py && python3 baixa_gd.py && python3 baixa_sin.py   # ~1 min, aggregated on the beelink
 python3 baixa_ccee.py                                # plant card data from CCEE and SEEG
+python3 baixa_distribuidoras.py                      # tariff and DEC/FEC of each municipality's utility
 python3 monta_pagina.py                              # writes ../index.html and ../dados/ (zopfli if available)
 cd .. && bun install && bun run build                # dist/: minified HTML, CSS and JS, data, sw.js, icons, og.jpg
 ```
@@ -59,6 +64,6 @@ publishes `dist/` to GitHub Pages. The service worker caches the page under the 
 deploy is downloaded once, and keeps the data files in a separate cache that survives deploys.
 All interface text lives in `pipeline/i18n.js` (PT and EN).
 
-**Not on the map yet:** distribution (DEC/FEC outage indices per consumer set, distributor tariffs,
-Luz para Todos, consumption per municipality) and the distribution grid (BDGD). See
+**Not on the map yet:** DEC/FEC per consumer set and the exact concession areas, Luz para Todos,
+consumption per municipality and the distribution grid (BDGD). See
 [`tasks/`](tasks/).

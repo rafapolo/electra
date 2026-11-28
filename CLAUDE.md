@@ -40,6 +40,16 @@ Code identifiers and comments are in Portuguese; docs and commit messages are in
   free market), PTAX (US$ in English, month by month) and SEEG (yearly emissions);
   `baixa_ccee.py` writes `ccee_usinas.json` (physical guarantee, CVU, live auctions, CCC, estimated
   emissions) for the plant card. Prices in US$ only in English; in Portuguese, R$.
+- 2026-11-28: `baixa_sin.py` adds the free-market daily curve (`perfil`: CCEE
+  `consumo_horario_perfil_agente`, free + special consumers, and the hourly PLD, per submarket and
+  hour of day, aggregated on the beelink; that table names every load and its CNPJ, so nothing per
+  load leaves the lake) for panel chart `g10`. `baixa_distribuidoras.py` writes
+  `distribuidoras.json` (`dDist`): for the municipality’s dominant utility (by distributed
+  generation, an approximation until BDGD brings the concession areas), the tariff in force
+  (A4 Green and B3 White by time of use, B3 conventional, TUSD + TE in R$/MWh; the last one with
+  `ate` when a review expired before the next was published) and DEC/FEC of the last full year,
+  matched by CNPJ because names change with mergers. US$ in English everywhere: monthly series at
+  each month’s PTAX, current values at the 12-month average.
 - Only plants, grid, outline and MapLibre load before the first frame (with
   `<link rel=preload>`); per-plant series, distributed generation and SIN load on demand
   (`precisaGer/precisaGd/precisaSin`) or while idle once the map is ready.
@@ -61,7 +71,7 @@ injected by `monta_pagina.py` at the `/*__ROTEIRO__*/` marker; the engine is `pi
 (marker `/*__TOUR__*/`, inside the IIFE). **Numbers and sentences were checked two ways in
 `design/tour.md`: only the cameras may be tuned**, by looking at screenshots (`window.tourCena(i)`
 holds scene i still; `window.tourCamera()` reads the camera). The duration comes from the sentence
-(1.5 s + 65 ms per character, between 7 and 16 s): today 108 s in PT and 110 s in EN (11 scenes),
+(1.5 s + 65 ms per character, between 7 and 16 s): today 111 s in PT and 110 s in EN (11 scenes),
 with a 2-minute cap. Prices in EN are in US$ (PTAX). A scene’s `painel.foco` scrolls the system
 panel to that chart (`figure[data-g=…]`). During the tour the pitch goes to 60°, circles lie flat
 on the ground (`circle-pitch-alignment: map`) and grow; Esc restores layers, sources, panel and

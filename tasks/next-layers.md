@@ -10,9 +10,17 @@ there.
 - [ ] **DEC/FEC per consumer set** (15,050 sets, 2000–2026, `br_aneel_dadosabertos.indicadores_continuidade`):
   depends on the BDGD `CONJ` polygons (`etl-datasets.md`). Read the gotcha
   `dec_fec_mensal_e_ponderado` first: the yearly figure is the sum of 12 months weighted by `NumCon`.
-- [ ] **Tariffs** of the 116 distributors (`tarifas_homologadas`; gotcha
-  `tarifas_duas_bases_e_duas_unidades`): needs the concession area; without it, municipality →
-  dominant distributor by distributed generation (`SigAgente`).
+- [x] **Tariffs** of the distributors (`tarifas_homologadas`; gotcha
+  `tarifas_duas_bases_e_duas_unidades`), done on 2026-11-28 with the fallback: municipality →
+  dominant distributor by distributed generation, matched by CNPJ; all 82 utilities of the GD
+  table, CEEE-D and DMED with the previous review (expired 2026-11-21, the new one not out yet).
+  The exact concession area comes with BDGD.
+- [x] **DEC/FEC per distributor** (2026-11-28): 2025, the sum of 12 months weighted by `NumCon`,
+  on the municipality card; Brazil 9.33 h and 4.69 outages. 78 of 82 have a full year (ELEKTRO has
+  11 months of FEC; three co-ops 10–11 months).
+- [x] **Free-market daily curve** (2026-11-28): CCEE `consumo_horario_perfil_agente` (free + special
+  consumers) by submarket and hour against the hourly PLD, panel chart `g10` and the `preco-hora`
+  scene: in the Southeast the 6 pm PLD is 3.0× midday and free-market load only 8% lower.
 - [ ] **Luz para Todos** (3.88 million homes, 5,438 municipalities, 2004–2026): already joins on
   `id_municipio`; a municipality layer like distributed generation.
 - [ ] **Consumption per municipality** (today only per state, from MME): ANEEL’s SAMP per

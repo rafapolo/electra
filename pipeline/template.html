@@ -883,6 +883,8 @@
     if (tipo === 'usina') await Promise.all([precisaGer(), precisaCcee()]);
     if (tipo === 'gd') await Promise.all([precisaGd(), precisaDist()]);
     atual = { tipo, i };
+    // card e painel de operação disputam o mesmo canto: abrir um fecha o outro
+    if ($('#sistema').classList.contains('aberto')) sistema(false);
     if (CELULAR.matches) recolhe(true);
     const f = $('#ficha');
     f.style.setProperty('--cor-ficha', tipo === 'usina' ? `var(${VAR_CLASSE(CLASSES[U.c[i]][0])})` : 'var(--accent)');
@@ -1098,7 +1100,7 @@
   $('#abasSub').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { subSel = b.dataset.s; montaSistema(); } });
   $('#abasJan').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { janSel = b.dataset.j === 'tudo' ? 'tudo' : +b.dataset.j; montaSistema(); } });
   async function sistema(on) {
-    if (on) { await precisaSin(); M = SIN.meses; montaSistema(); if (CELULAR.matches) { fecha(); recolhe(true); } }
+    if (on) { await precisaSin(); M = SIN.meses; montaSistema(); fecha(); if (CELULAR.matches) recolhe(true); }
     $('#sistema').classList.toggle('aberto', on);
     $('#btSistema').setAttribute('aria-expanded', on);
     if (on) $('#fecharSis').focus({ preventScroll: true });

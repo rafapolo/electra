@@ -141,3 +141,21 @@ def test_barra_de_cima_alinhada(navegador, url, tela):
         assert rs[0]["l"] >= 0 and rs[-1]["r"] <= w, rs
     finally:
         pg.close()
+
+
+def test_card_e_painel_de_operacao_se_excluem(navegador, url):
+    """Opening the system panel closes the card, and opening a card closes the panel."""
+    pg, _ = abre(navegador, url + "#gd/0", "desktop")
+    try:
+        aberto = "({ ficha: document.querySelector('#ficha').classList.contains('aberta'), sis: document.querySelector('#sistema').classList.contains('aberto') })"
+        pg.wait_for_function("document.querySelector('#ficha').classList.contains('aberta')", timeout=15000)
+        pg.click("#btSistema")
+        pg.wait_for_function("document.querySelector('#sistema').classList.contains('aberto')", timeout=15000)
+        assert pg.evaluate(aberto) == {"ficha": False, "sis": True}
+        pg.fill("#q", "itaipu")
+        pg.wait_for_function("document.querySelectorAll('#sugestoes li').length > 0")
+        pg.click("#sugestoes li")
+        pg.wait_for_function("document.querySelector('#ficha').classList.contains('aberta')", timeout=15000)
+        assert pg.evaluate(aberto) == {"ficha": True, "sis": False}
+    finally:
+        pg.close()

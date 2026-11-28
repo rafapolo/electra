@@ -59,7 +59,7 @@ Code identifiers and comments are in Portuguese; docs and commit messages are in
   `?lang=pt` or the stored choice (`electra-lingua`) switch it. New text without both languages is
   a bug. Names from the source (plant, municipality, owner) are not translated; SIGA fuels are
   (`COMB_EN`). Inside single-quoted JS strings use the typographic ’, never a straight apostrophe.
-- System panel colours: its own muted tokens `--s-hid/--s-ter/--s-eol/--s-sol` ("ardósia e areia", 2026-11-28, validated for colour blindness on the light and dark surfaces). The map keeps the brighter `--f-*` source colours: the muted thermal would read as the map's oil.
+- System panel colours: its own muted tokens `--s-hid/--s-ter/--s-eol/--s-sol` (the map's source hues with less chroma, 2026-11-28, validated for colour blindness on the light and dark surfaces). The map keeps the brighter `--f-*` source colours.
 - Mobile (≤ 720 px): the side panel, the card and the system panel become bottom sheets with safe
   area, `dvh`/`--vvh` and 16 px inputs; touch targets of 14 px and no hover hints.
 - `og.jpg` comes from Playwright’s bundled chromium at 1200 × 630 (never the installed Chrome).

@@ -60,6 +60,8 @@
     --kv-0: #b9aed6; --kv-1: #9583c4; --kv-2: #7259ad; --kv-3: #4f3590; --kv-4: #2e1a63;
     --plan:  #d1366b;
     --gd:    #e8a500;
+    /* painel de operação: "ardósia e areia", contida (validada para daltonismo no fundo claro e no escuro) */
+    --s-hid: #106492; --s-ter: #bd7a4b; --s-eol: #1d7851; --s-sol: #a19442;
     --raio:  #e0a800;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: "Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -83,6 +85,7 @@
       --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
       --plan:  #ff5c8f;
       --gd:    #ffc21a;
+      --s-hid: #2573a2; --s-ter: #c38051; --s-eol: #088871; --s-sol: #ac9e4d;
       --raio:  #ffe14d;
     }
   }
@@ -95,6 +98,7 @@
     --f-gas: #ff7a3d; --f-oleo: #c2794e; --f-carv: #9a9a9a; --f-bio: #6cc240; --f-utn: #ff4fa8; --f-out: #6b6b6b;
     --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
     --plan: #ff5c8f; --gd: #ffc21a; --raio: #ffe14d;
+    --s-hid: #2573a2; --s-ter: #c38051; --s-eol: #088871; --s-sol: #ac9e4d;
   }
 
   * { box-sizing: border-box; }
@@ -1022,7 +1026,7 @@
       for (const s of series.filter(s => !s.linha)) {
         let cima = '', baixo = '';
         for (let i = i0; i < M.length; i++) { const b = base[i], t = b + (s.v[i] || 0); cima += (i === i0 ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(t).toFixed(1); baixo = 'L' + x(i).toFixed(1) + ' ' + y(b).toFixed(1) + baixo; base[i] = t; }
-        corpo += `<path d="${cima}${baixo}Z" fill="${s.cor}" opacity=".85"/>`;
+        corpo += `<path d="${cima}${baixo}Z" fill="${s.cor}"/>`;
       }
     }
     for (const s of series.filter(s => tipo !== 'pilha' || s.linha)) {
@@ -1053,7 +1057,7 @@
   function montaSistema() {
     const d = SIN.sub[subSel];
     const i0 = janSel === 'tudo' ? 0 : Math.max(0, M.length - janSel * 12);
-    const F = [['hid', '--f-uhe'], ['ter', '--f-gas'], ['eol', '--f-eol'], ['sol', '--f-ufv']].map(([k, c]) => [k, t('fonteSis')[k], c]);
+    const F = [['hid', '--s-hid'], ['ter', '--s-ter'], ['eol', '--s-eol'], ['sol', '--s-sol']].map(([k, c]) => [k, t('fonteSis')[k], c]);
     const [cg, mc] = ultimo(d.carga);
     const taxa = (f) => d[f + '_gwh'].map((g, i) => g == null || d[f + '_cortado'][i] == null || g + d[f + '_cortado'][i] < 1 ? null : 100 * d[f + '_cortado'][i] / (g + d[f + '_cortado'][i]));
     const te = taxa('eol'), ts = taxa('sol');
@@ -1062,7 +1066,7 @@
     // R$ → US$ mês a mês no inglês (PTAX média do mês)
     const dol = v => L === 'en' && SIN.usd ? v.map((x, i) => x == null || !SIN.usd[i] ? null : Math.round(x / SIN.usd[i] * 10) / 10) : v;
     const [ea, me] = ultimo(d.ear), [cm, mm] = ultimo(dol(d.cmo));
-    const CORES4 = ['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'];
+    const CORES4 = ['var(--ink)', 'var(--s-hid)', 'var(--s-ter)', 'var(--s-eol)'];
     const ini21 = Math.max(i0, M.indexOf('2021-01'));
     const amp12 = (() => { const k = subSel === 'SIN' ? 'SE' : subSel, a = dol(SIN.sub[k].amp || []).filter(x => x != null).slice(-12); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; })();
     const acl12 = (() => { const a = (SIN.acl || []).filter(x => x != null).slice(-12); return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; })();
@@ -1074,10 +1078,10 @@
         ${grafico({ series: [...F.map(([k, , c]) => ({ v: d[k], cor: `var(${c})` })), { v: d.carga, cor: 'var(--ink)', linha: true }], tipo: 'pilha', unid: 'MWmed', i0 })}
         <div class="chaves">${F.map(([, r, c]) => `<span><i style="background:var(${c})"></i>${r}</span>`).join('')}<span><i style="background:var(--ink);height:2px"></i>${t('carga')}</span>${subSel !== 'SIN' ? `<span>${t('difInter')}</span>` : ''}</div></figure>`,
       `<figure><figcaption><span>${t('g2')}</span><b>${t('em', fmt(ea, 1) + '%', mesBr(me))}</b></figcaption>
-        ${grafico({ series: [{ v: d.ear, cor: 'var(--f-uhe)' }], max: 100, unid: '%', fmtv: v => fmt(v, 0) + '%', i0 })}</figure>`,
+        ${grafico({ series: [{ v: d.ear, cor: 'var(--s-hid)' }], max: 100, unid: '%', fmtv: v => fmt(v, 0) + '%', i0 })}</figure>`,
       subSel === 'SIN' ? `<figure><figcaption><span>${t('g3')}</span></figcaption>
         ${grafico({ series: ['SE', 'S', 'NE', 'N'].map((k, j) => ({ v: dol(SIN.sub[k].cmo), cor: CORES4[j] })), unid: t('porMwh'), i0 })}
-        <div class="chaves">${t('cmoSub').map((r, j) => `<span><i style="background:${['var(--ink)', 'var(--f-pch)', 'var(--f-gas)', 'var(--f-eol)'][j]}"></i>${r}</span>`).join('')}<span>${t('cmoNota')}</span></div></figure>`
+        <div class="chaves">${t('cmoSub').map((r, j) => `<span><i style="background:${CORES4[j]}"></i>${r}</span>`).join('')}<span>${t('cmoNota')}</span></div></figure>`
         : `<figure><figcaption><span>${t('g3')}</span><b>${t('em', fmt(cm, 0), mesBr(mm))}</b></figcaption>
         ${grafico({ series: [{ v: dol(d.cmo), cor: 'var(--accent)' }], unid: t('porMwh'), i0 })}</figure>`,
       subSel === 'SIN' ? `<figure data-g="g6"><figcaption><span>${t('g6')}</span></figcaption>
@@ -1101,8 +1105,8 @@
           <div class="chaves"><span><i style="background:var(--ink);height:2px"></i>${t('perfilCarga')}</span><span><i style="background:var(--accent);height:2px"></i>${t('perfilPld')}</span><span>${t('perfilNota', fmt(100 * (car[12] - car[18]) / car[12], 0), mes(P.jan[0]), mes(P.jan[1]))}</span></div></figure>`];
       })(),
       `<figure><figcaption><span>${t('g4')}</span><b>${t('corte12', fmt(cort12[0], 0), fmt(cort12[1], 0))}</b></figcaption>
-        ${grafico({ series: [{ v: te, cor: 'var(--f-eol)' }, { v: ts, cor: 'var(--f-ufv)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
-        <div class="chaves"><span><i style="background:var(--f-eol)"></i>${t('eolDesde')}</span><span><i style="background:var(--f-ufv)"></i>${t('solDesde')}</span></div></figure>`,
+        ${grafico({ series: [{ v: te, cor: 'var(--s-eol)' }, { v: ts, cor: 'var(--s-sol)' }], unid: '%', fmtv: v => fmt(v, 0) + '%', i0: Math.max(i0, M.indexOf('2021-10')) })}
+        <div class="chaves"><span><i style="background:var(--s-eol)"></i>${t('eolDesde')}</span><span><i style="background:var(--s-sol)"></i>${t('solDesde')}</span></div></figure>`,
     ];
     if (subSel === 'SIN' && SIN.acl) {
       blocos.push(`<figure data-g="g8"><figcaption><span>${t('g8')}</span><b>${t('acl12', fmt(acl12, 1))}</b></figcaption>
@@ -1110,11 +1114,11 @@
     }
     if (subSel === 'SIN' && E) {
       blocos.push(`<figure data-g="g9"><figcaption><span>${t('g9')}</span><b>${t('emisEm', fmt(E.pub[eUlt], 1), E.anos[eUlt])}</b></figcaption>
-        ${grafico({ series: [{ v: porAno('tot'), cor: 'var(--ink-3)' }, { v: porAno('pub'), cor: 'var(--f-gas)' }], unid: 'Mt', i0: Math.max(i0, M.indexOf(E.anos[0] + '-01')) })}
-        <div class="chaves"><span><i style="background:var(--f-gas)"></i>${t('emisPub')}</span><span><i style="background:var(--ink-3)"></i>${t('emisTot')}</span></div></figure>`);
+        ${grafico({ series: [{ v: porAno('tot'), cor: 'var(--ink-3)' }, { v: porAno('pub'), cor: 'var(--s-ter)' }], unid: 'Mt', i0: Math.max(i0, M.indexOf(E.anos[0] + '-01')) })}
+        <div class="chaves"><span><i style="background:var(--s-ter)"></i>${t('emisPub')}</span><span><i style="background:var(--ink-3)"></i>${t('emisTot')}</span></div></figure>`);
     }
     if (subSel === 'SIN') {
-      const P = Object.keys(SIN.pais), cores = ['var(--f-uhe)', 'var(--f-eol)', 'var(--f-gas)'];
+      const P = Object.keys(SIN.pais), cores = ['var(--s-hid)', 'var(--s-eol)', 'var(--s-ter)'];
       blocos.push(`<figure><figcaption><span>${t('g5')}</span></figcaption>
         ${grafico({ series: P.map((p, j) => ({ v: SIN.pais[p], cor: cores[j % 3] })), unid: 'MWmed', i0: Math.max(i0, M.findIndex((_, i) => P.some(p => SIN.pais[p][i] != null))) })}
         <div class="chaves">${P.map((p, j) => `<span><i style="background:${cores[j % 3]}"></i>${esc(t('pais')[p] || p)}</span>`).join('')}<span>${t('itaipu')}</span></div></figure>`);

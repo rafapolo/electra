@@ -159,3 +159,22 @@ def test_card_e_painel_de_operacao_se_excluem(navegador, url):
         assert pg.evaluate(aberto) == {"ficha": True, "sis": False}
     finally:
         pg.close()
+
+
+@pytest.mark.parametrize("tela", ["desktop", "celular"])
+def test_painel_de_operacao_abaixo_da_barra(navegador, url, tela):
+    """The system panel stops below the top bar, and a click does not leave a focus ring on its ✕."""
+    pg, _ = abre(navegador, url, tela)
+    try:
+        if TELAS[tela][2]:
+            pg.evaluate("document.querySelector('#lado').classList.remove('recolhido')")
+        pg.click("#btSistema")
+        pg.wait_for_function("document.querySelector('#sistema').classList.contains('aberto') && document.querySelector('#graficos figure')", timeout=15000)
+        pg.evaluate("document.querySelector('#graficos').scrollIntoView({block: 'end'})")
+        r = pg.evaluate("""() => ({ barra: Math.max(...[...document.querySelectorAll('#canto > *')].map(e => e.getBoundingClientRect().bottom)),
+          painel: document.querySelector('#sistema').getBoundingClientRect().top,
+          anel: document.querySelector('#fecharSis').matches(':focus-visible') })""")
+        assert r["painel"] >= r["barra"], f"o painel sobe por baixo da barra: {r}"
+        assert not r["anel"], "o ✕ do painel ficou com anel de foco depois de um clique"
+    finally:
+        pg.close()

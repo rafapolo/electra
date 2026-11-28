@@ -196,7 +196,8 @@
   #btSistema[aria-expanded="true"] .ic-sis { background: var(--accent); color: var(--fundo); }
   #btSistema[aria-expanded="true"] .seta { color: var(--accent); transform: rotate(90deg); }
   @media (prefers-reduced-motion: reduce) { #btSistema, #btSistema .seta { transition: none; } }
-  #sistema { left: 352px; right: 16px; bottom: 16px; max-height: calc(100% - 32px); overflow: auto; padding: 14px 16px; display: none; z-index: 5; }
+  /* o topo do painel para abaixo da barra de cima (tour, sobre, som, idioma), que fica por cima dele */
+  #sistema { left: 352px; right: 16px; bottom: 16px; max-height: calc(100% - 78px); overflow: auto; padding: 14px 16px; display: none; z-index: 5; }
   #sistema.aberto { display: block; }
   #sistema header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-bottom: 8px; }
   #sistema h3 { margin: 0; font-size: 16px; }
@@ -216,6 +217,7 @@
   .tarifas thead th { color: var(--ink-3); font-size: 11px; }
   .chaves { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--ink-2); margin-top: 2px; }
   .chaves i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
+  #fecharSis:focus:not(:focus-visible) { outline: none; }
   #fecharSis { margin-left: auto; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink-3); padding: 0 6px; border-radius: 6px; }
   #dica { position: fixed; pointer-events: none; padding: 5px 8px; font-size: 12px; border-radius: 6px; display: none; z-index: 9; max-width: 280px; }
   #carregando { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fundo); z-index: 20; color: var(--ink-2); }
@@ -343,7 +345,7 @@
     .destaque { gap: 12px; flex-wrap: wrap; }
     .destaque b { font-size: 18px; }
     #fechar { width: 40px; height: 40px; font-size: 24px; top: 6px; right: 6px; }
-    #sistema { max-height: calc(var(--vvh, 100dvh) - 40px); z-index: 7; padding-top: 12px; }
+    #sistema { max-height: calc(var(--vvh, 100dvh) - 64px - env(safe-area-inset-top)); z-index: 7; padding-top: 12px; }
     #sistema header { gap: 8px; }
     #sistema h3 { font-size: 15px; width: calc(100% - 48px); }
     #fecharSis { position: absolute; top: 6px; right: 8px; width: 40px; height: 40px; font-size: 24px; }
@@ -1099,23 +1101,24 @@
   }
   $('#abasSub').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { subSel = b.dataset.s; montaSistema(); } });
   $('#abasJan').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { janSel = b.dataset.j === 'tudo' ? 'tudo' : +b.dataset.j; montaSistema(); } });
-  async function sistema(on) {
+  // o foco vai para o ✕ ao abrir (teclado e leitor de tela); aberto com clique ou toque, sem o anel de foco
+  async function sistema(on, teclado = false) {
     if (on) { await precisaSin(); M = SIN.meses; montaSistema(); fecha(); if (CELULAR.matches) recolhe(true); }
     $('#sistema').classList.toggle('aberto', on);
     $('#btSistema').setAttribute('aria-expanded', on);
-    if (on) $('#fecharSis').focus({ preventScroll: true });
+    if (on) $('#fecharSis').focus({ preventScroll: true, focusVisible: teclado });
   }
-  $('#btSistema').addEventListener('click', () => sistema(!$('#sistema').classList.contains('aberto')));
+  $('#btSistema').addEventListener('click', e => sistema(!$('#sistema').classList.contains('aberto'), e.detail === 0));
   $('#fecharSis').addEventListener('click', () => sistema(false));
   if (/[?&]sistema=1/.test(location.search)) sistema(true);
 
   /* ---------- notas e fontes ---------- */
-  function notas(on) {
+  function notas(on, teclado = false) {
     $('#notas').classList.toggle('aberto', on);
     $('#btNotas').setAttribute('aria-expanded', on);
-    if (on) { if (CELULAR.matches) { fecha(); recolhe(true); } $('#fecharNotas').focus({ preventScroll: true }); }
+    if (on) { if (CELULAR.matches) { fecha(); recolhe(true); } $('#fecharNotas').focus({ preventScroll: true, focusVisible: teclado }); }
   }
-  $('#btNotas').addEventListener('click', () => notas(!$('#notas').classList.contains('aberto')));
+  $('#btNotas').addEventListener('click', e => notas(!$('#notas').classList.contains('aberto'), e.detail === 0));
   $('#fecharNotas').addEventListener('click', () => { notas(false); $('#btNotas').focus({ preventScroll: true }); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('#notas').classList.contains('aberto')) notas(false); });
 

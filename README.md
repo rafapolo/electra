@@ -1,7 +1,7 @@
 # Electra — Brazil’s power system, mapped
 
-**[rafapolo.github.io/electra](https://rafapolo.github.io/electra/)** · English by default, Portuguese with
-[`?lang=pt`](https://rafapolo.github.io/electra/?lang=pt) or the PT/EN switch.
+**[rodado.xyz/plataformas/electra](https://rodado.xyz/plataformas/electra/)** · English by default, Portuguese with
+[`?lang=pt`](https://rodado.xyz/plataformas/electra/?lang=pt) or the PT/EN switch.
 
 ![Electra](design/readme.jpg)
 
@@ -25,7 +25,7 @@ and where it arrives**.
   share of consumption bought on the free market, wind and solar curtailment,
   international exchange and yearly emissions from power generation. Prices are shown in US$ in
   English (converted month by month at the PTAX rate) and in R$ in Portuguese.
-- **[2-minute tour](https://rafapolo.github.io/electra/?tour=):** eleven cinematic scenes about
+- **[2-minute tour](https://rodado.xyz/plataformas/electra/?tour=):** eleven cinematic scenes about
   variable supply, curtailment, price risk, hour-by-hour prices, behind-the-meter generation and
   commercial and industrial load, with generated music: the 60 Hz hum of the grid grows as the
   camera nears the high-voltage lines. Every figure is checked two ways against the data

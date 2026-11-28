@@ -60,6 +60,7 @@
     --kv-0: #b9aed6; --kv-1: #9583c4; --kv-2: #7259ad; --kv-3: #4f3590; --kv-4: #2e1a63;
     --plan:  #d1366b;
     --gd:    #e8a500;
+    --raio:  #e0a800;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: "Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
@@ -82,6 +83,7 @@
       --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
       --plan:  #ff5c8f;
       --gd:    #ffc21a;
+      --raio:  #ffe14d;
     }
   }
   :root[data-theme="dark"] {
@@ -92,7 +94,7 @@
     --f-uhe: #4d8fe6; --f-pch: #79aef0; --f-cgh: #a9cdf6; --f-eol: #2cc9ae; --f-ufv: #ffc21a;
     --f-gas: #ff7a3d; --f-oleo: #c2794e; --f-carv: #9a9a9a; --f-bio: #6cc240; --f-utn: #ff4fa8; --f-out: #6b6b6b;
     --kv-0: #3d3360; --kv-1: #5a4a90; --kv-2: #7d68c0; --kv-3: #a593e0; --kv-4: #d6cbff;
-    --plan: #ff5c8f; --gd: #ffc21a;
+    --plan: #ff5c8f; --gd: #ffc21a; --raio: #ffe14d;
   }
 
   * { box-sizing: border-box; }
@@ -664,7 +666,8 @@
     map.setPaintProperty('gd', 'circle-color', cor('--gd'));
     map.setPaintProperty('gd', 'circle-stroke-color', cor('--gd'));
     map.setPaintProperty('sel', 'circle-stroke-color', cor('--ink'));
-    map.setPaintProperty('sel-lt', 'line-color', cor('--ink'));
+    map.setPaintProperty('sel-lt', 'line-color', cor('--raio'));
+    map.setPaintProperty('sel-lt-halo', 'line-color', cor('--raio'));
     if (map.setSky) map.setSky(ceu());
   }
 
@@ -688,8 +691,11 @@
           8, ['step', ['get', 'kv'], 1.2, 300, 1.8, 480, 2.6, 590, 3.4]] } });
     map.addLayer({ id: 'plan-lt', type: 'line', source: 'lt', filter: ['==', ['get', 'st'], 1], layout: { visibility: 'none' },
       paint: { 'line-color': cor('--plan'), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 8, 2.4], 'line-dasharray': [2, 1.5] } });
-    map.addLayer({ id: 'sel-lt', type: 'line', source: 'sel', filter: ['!=', ['geometry-type'], 'Point'],
-      paint: { 'line-color': cor('--ink'), 'line-width': 4, 'line-opacity': 0.55 } });
+    // linha escolhida: amarelo-raio com halo borrado por baixo, para saltar sobre o roxo das tensões
+    map.addLayer({ id: 'sel-lt-halo', type: 'line', source: 'sel', filter: ['!=', ['geometry-type'], 'Point'], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': cor('--raio'), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 8, 10, 18], 'line-blur': 6, 'line-opacity': 0.4 } });
+    map.addLayer({ id: 'sel-lt', type: 'line', source: 'sel', filter: ['!=', ['geometry-type'], 'Point'], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': cor('--raio'), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 2.5, 10, 4.5], 'line-opacity': 1 } });
     map.addLayer({ id: 'se', type: 'circle', source: 'se', filter: ['==', ['get', 'st'], 0], minzoom: 4, paint: { 'circle-pitch-alignment': 'map',
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.4, 9, 5], 'circle-color': cor('--terra'),
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 9, 1.8], 'circle-stroke-color': corKv() } });
@@ -962,7 +968,10 @@
     dica.style.left = x + 'px'; dica.style.top = (e.originalEvent.clientY + 14) + 'px';
   });
   map.on('mouseout', () => { dica.style.display = 'none'; });
-  map.on('click', e => { if (document.body.classList.contains('em-tour')) return; const h = acha(e.point); if (h) abre(h.tipo, h.i, false); else fecha(); });
+  // som do clique (com o som do mapa ligado): um por tipo de elemento; usina pela fonte
+  const SOM_CLASSE = { UHE: 'agua', PCH: 'agua', CGH: 'agua', EOL: 'vento', UFV: 'sol', UTN: 'nuclear' };
+  const somDe = (tipo, i) => tipo === 'usina' ? (SOM_CLASSE[CLASSES[U.c[i]][0]] || 'termica') : tipo === 'lt' ? 'linha' : tipo;
+  map.on('click', e => { if (document.body.classList.contains('em-tour')) return; const h = acha(e.point); if (h) { Som.toque(somDe(h.tipo, h.i)); abre(h.tipo, h.i, false); } else fecha(); });
 
   /* ---------- busca ---------- */
   const indice = [];
@@ -981,7 +990,7 @@
     ul.innerHTML = achados.map((e, j) => `<li role="option" id="op${j}" data-j="${j}"><span>${esc(e.rot)}</span><small class="num">${esc(typeof e.sub === 'function' ? e.sub() : e.sub)}</small></li>`).join('');
     q.setAttribute('aria-expanded', achados.length > 0);
   }
-  function escolhe(j) { const e = achados[j]; if (!e) return; abre(e.t, e.i, true); ul.innerHTML = ''; q.blur(); }
+  function escolhe(j) { const e = achados[j]; if (!e) return; Som.toque(somDe(e.t, e.i)); abre(e.t, e.i, true); ul.innerHTML = ''; q.blur(); }
   q.addEventListener('input', () => { if (!GD) precisaGd().then(sugere); sugere(); });
   q.addEventListener('focus', () => { if (CELULAR.matches) recolhe(false); });
   q.addEventListener('keydown', e => {

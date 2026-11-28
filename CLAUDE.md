@@ -86,6 +86,14 @@ curtailment, drought). **The closer, the more electrical noise**: `Som.perto(p)`
 map zoom × high-voltage lines within 160 px of the centre (weighted by voltage) and raises the
 volume, brightness and sparks of the 60 Hz hum. ♪ (or M) toggles it, stored in `electra-som`; a
 tour opened from a link plays muted until the first gesture ("♪ Tap to turn the sound on").
+Outside the tour (map sound on): `Som.ambiente(mix)` gets, from `medeProximidade` in `tour.js`, the
+capacity of each source among the plants within 160 px of the centre (water, wind, thermal, solar)
+and fades one layer per source (water noise, wind, a low thermal rumble, a fine solar shimmer with
+high bells); the 60 Hz hum now needs high-voltage lines nearby (saturates at ~12 lines of 500 kV)
+and drops to 6% of the zoom level without them. `Som.toque(tipo)` plays a short click per element
+type when one is picked on the map or in the search (`somDe` in the template): drop for hydro,
+whoosh for wind, bells for solar, thud for thermal, a clean beat for nuclear, a spark for lines,
+a 120 Hz blip for substations and a soft bell for municipalities.
 
 ## Pitfalls
 

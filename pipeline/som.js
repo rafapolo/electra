@@ -17,6 +17,7 @@
     let explora = false, noTour = false;
     try { explora = localStorage.getItem('electra-som-mapa') === 'on'; } catch (e) {}
     let ac = null, altura, saida, bus, molhado, padBus, padF, ruido, tex = null, hum = null, vozes = [], brilho = null, ativo = false;
+    let amb = null, mixSol = 0;
     const hz = m => 440 * 2 ** ((m - 69) / 12);
     // acordes em ré (raiz D3 = 50), um por cena, e a escala das notas soltas
     const CENAS = {
@@ -156,6 +157,62 @@
       s.connect(f); f.connect(g); g.connect(bus); s.stop(t + d + 0.1);
     }
 
+    /* ambiente do mapa (fora do tour): uma camada por fonte, com volume dado pelo que está perto do centro
+       da tela. Só eólicas à vista: vento; hidrelétricas: água; térmicas: um ronco grave; solar: um brilho fino
+       e sinos agudos. Montado na primeira vez que o mapa pede, tudo começa em silêncio. */
+    function montaAmbiente() {
+      const t = ac.currentTime, camada = (montaFonte) => { const g = ac.createGain(); g.gain.value = 0; g.connect(bus); montaFonte(g); return g; };
+      amb = {
+        agua: camada(g => { const s = fonteRuido(t), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; s.connect(f); f.connect(g); }),
+        vento: camada(g => {
+          const s = fonteRuido(t), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 1.1;
+          const prof = ac.createGain(); prof.gain.value = 420; osc('sine', 0.11, prof, t).connect(prof); prof.connect(f.frequency);
+          s.connect(f); f.connect(g);
+        }),
+        termica: camada(g => {
+          const s = fonteRuido(t), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 110; s.connect(f); f.connect(g);
+          const o = ac.createGain(); o.gain.value = 0.5; o.connect(g); osc('sine', 46, o, t);
+        }),
+        sol: camada(g => { const s = fonteRuido(t), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 7500; f.Q.value = 2; s.connect(f); f.connect(g); }),
+      };
+    }
+    function ambiente(mix) {
+      if (!ac || !ativo) return;
+      const t = ac.currentTime, fora = noTour || !explora;
+      if (!amb) { if (fora) return; montaAmbiente(); }
+      const alvo = { agua: 0.2, vento: 0.28, termica: 0.32, sol: 0.035 };
+      for (const k in amb) amb[k].gain.setTargetAtTime(fora ? 0 : alvo[k] * Math.min(1, (mix && mix[k]) || 0), t, 0.6);
+      mixSol = fora ? 0 : Math.min(1, (mix && mix.sol) || 0);
+    }
+    // toque de escolha: curto, um por tipo de elemento, só com o som do mapa tocando
+    function toque(tipo) {
+      if (!ac || !ativo || !ligado || ac.state !== 'running') return;
+      const t = ac.currentTime + 0.01, g = ac.createGain(); g.connect(bus);
+      const env = (pico, dur) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pico, t + 0.006); g.gain.exponentialRampToValueAtTime(1e-4, t + dur); };
+      if (tipo === 'agua') {          // gota: seno que cai de 1,4 kHz para 380 Hz
+        env(0.22, 0.32); const o = osc('sine', 1400, g, t, t + 0.35); o.frequency.exponentialRampToValueAtTime(380, t + 0.09);
+      } else if (tipo === 'vento') {  // sopro curto que sobe
+        env(0.3, 0.45); const s = fonteRuido(t), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
+        f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(1800, t + 0.3); s.connect(f); f.connect(g); s.stop(t + 0.5);
+      } else if (tipo === 'sol') {    // brilho: dois sinos agudos em quinta
+        g.disconnect(); sino(91, 0.8, t, 1.1, -0.2); sino(98, 0.6, t + 0.06, 0.9, 0.2); return;
+      } else if (tipo === 'termica') { // baque grave com chiado de combustão
+        env(0.3, 0.5); const o = osc('sine', 90, g, t, t + 0.55); o.frequency.exponentialRampToValueAtTime(42, t + 0.25);
+        const s = fonteRuido(t), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; const gs = ac.createGain(); gs.gain.value = 0.25;
+        s.connect(f); f.connect(gs); gs.connect(g); s.stop(t + 0.4);
+      } else if (tipo === 'nuclear') { // tom grave e limpo com batimento lento
+        env(0.18, 1.2); osc('sine', 110, g, t, t + 1.3); osc('sine', 110.8, g, t, t + 1.3);
+      } else if (tipo === 'linha') {  // estalo de alta tensão com o zumbido de 60 Hz por trás
+        g.disconnect(); faisca(t); faisca(t + 0.05);
+        const z = ac.createGain(); z.connect(bus); z.gain.setValueAtTime(0, t); z.gain.linearRampToValueAtTime(0.07, t + 0.02); z.gain.exponentialRampToValueAtTime(1e-4, t + 0.45);
+        [120, 180, 240].forEach(fr => osc('sawtooth', fr, z, t, t + 0.5)); return;
+      } else if (tipo === 'se') {     // transformador: zumbido de 120 Hz que liga e desliga
+        env(0.09, 0.4); [120, 240].forEach(fr => osc('square', fr, g, t, t + 0.45));
+      } else {                        // município (GD): sino macio
+        g.disconnect(); sino(81, 0.7, t, 1.6, 0); return;
+      }
+    }
+
     /* quanto mais perto, mais ruído elétrico: p ∈ [0, 1] vem do mapa (zoom × linhas de alta
        tensão perto do centro da tela, pesadas pela tensão). Volume e brilho do zumbido sobem
        com p, e as faíscas ficam mais frequentes. */
@@ -182,6 +239,7 @@
         else if (Math.random() < c.dens) sino(c.esc[Math.floor(Math.random() * c.esc.length)], 0.35 + 0.4 * Math.random(), t, c.dens > 0.5 ? 1.2 : 2.6, Math.random() * 1.4 - 0.7);
         if (c.pulso && t > pulsoT) { pulso(t); pulsoT = t + c.pulso; }
         if (Math.random() < 0.6 * proximo ** 2.2) faisca(t + Math.random() * 0.1);
+        if (mixSol > 0.05 && Math.random() < 0.12 * mixSol) sino(84 + 3 * Math.floor(Math.random() * 4), 0.25 + 0.3 * mixSol, t, 1.4, Math.random() * 1.6 - 0.8);
       }, 150);
     }
     function cena(id) {
@@ -223,6 +281,8 @@
       cena,
       voo,
       perto,
+      ambiente,
+      toque,
       zoom,
       pausa(sim) { if (!ac || !ativo) return; if (sim) ac.suspend(); else if (ligado) ac.resume(); setTimeout(rotulo, 50); },
       sai() {
@@ -230,7 +290,7 @@
         noTour = false;
         // som do mapa ligado: sai do tour e volta à abertura, sem apagar
         if (explora && ligado) { cena('abertura'); return; }
-        ativo = false; cenaAtual = null; clearInterval(brilho);
+        ativo = false; cenaAtual = null; clearInterval(brilho); ambiente(null);
         desce(1.5); proximo = 0; redeG.gain.setTargetAtTime(0, ac.currentTime, 0.3);
         if (tex) { tex.para(ac.currentTime); tex = null; }
         acorde([], ac.currentTime);
@@ -255,7 +315,8 @@
       },
       exploraLigado: () => explora && ligado,
       ativo: () => ativo,
-      estado: () => ({ explora, ligado, ac: ac ? ac.state : null, ativo, vozes: vozes.length, textura: !!tex, proximo: Math.round(proximo * 100) / 100 }),
+      estado: () => ({ explora, ligado, ac: ac ? ac.state : null, ativo, vozes: vozes.length, textura: !!tex, proximo: Math.round(proximo * 100) / 100,
+        ambiente: amb ? Object.fromEntries(Object.entries(amb).map(([k, g]) => [k, Math.round(g.gain.value * 1000) / 1000])) : null }),
       existe: () => !!(window.AudioContext || window.webkitAudioContext),
     };
   })();

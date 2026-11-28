@@ -198,7 +198,9 @@
     $('#btTour').focus({ preventScroll: true });
   }
 
-  /* proximidade para o som: zoom × linhas de alta tensão a até 160 px do centro, pesadas pela tensão */
+  /* proximidade para o som: zoom × linhas de alta tensão a até 160 px do centro, pesadas pela tensão; e as
+     usinas na mesma caixa, pela potência de cada fonte, para o ambiente do mapa (vento onde há eólica etc.) */
+  const SOM_FONTE = { UHE: 'agua', PCH: 'agua', CGH: 'agua', EOL: 'vento', UFV: 'sol' };
   let medePendente = false;
   function medeProximidade() {
     medePendente = false;
@@ -208,9 +210,16 @@
     const fs = map.getLayer('lt') ? map.queryRenderedFeatures([[c.x - r, c.y - r], [c.x + r, c.y + r]], { layers: ['lt'] }) : [];
     let peso = 0; const vistas = new Set();
     for (const f of fs) { if (vistas.has(f.properties.i)) continue; vistas.add(f.properties.i); peso += Math.min(800, f.properties.kv) / 500; }
-    const perto = Math.min(1, peso / 5);
-    Som.perto(pz * (0.25 + 0.75 * perto));
+    const perto = Math.min(1, peso / 12);    // satura com umas 12 linhas de 500 kV na caixa, não com 5
+    // sem linha de alta tensão por perto o zumbido quase some (antes ficava em 25% só pelo zoom)
+    Som.perto(pz * (0.06 + 0.94 * perto));
     Som.zoom(pz);
+    const us = map.getLayer('usinas') ? map.queryRenderedFeatures([[c.x - r, c.y - r], [c.x + r, c.y + r]], { layers: ['usinas'] }) : [];
+    const mw = { agua: 0, vento: 0, sol: 0, termica: 0 }; let tot = 0; const vu = new Set();
+    for (const f of us) { const p = f.properties; if (vu.has(p.i)) continue; vu.add(p.i); const k = SOM_FONTE[CLASSES[p.c]?.[0]] || 'termica'; mw[k] += p.mw || 0; tot += p.mw || 0; }
+    // parte de cada fonte na potência à vista × quanto há (satura em 1,5 GW) × zoom
+    const cheio = Math.min(1, Math.sqrt(tot / 1500)) * pz;
+    Som.ambiente(Object.fromEntries(Object.entries(mw).map(([k, v]) => [k, tot ? cheio * v / tot : 0])));
   }
   map.on('move', () => { if (Som.ativo() && !medePendente) { medePendente = true; setTimeout(medeProximidade, 120); } });
 

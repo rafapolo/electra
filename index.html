@@ -246,7 +246,11 @@
   #fecharSis:focus:not(:focus-visible) { outline: none; }
   #fecharSis { margin-left: auto; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink-3); padding: 0 6px; border-radius: 6px; }
   #dica { position: fixed; pointer-events: none; padding: 5px 8px; font-size: 12px; border-radius: 6px; display: none; z-index: 9; max-width: 280px; }
-  #carregando { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fundo); z-index: 20; color: var(--ink-2); }
+  #carregando { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: var(--fundo); z-index: 20; color: var(--ink-2); }
+  /* aviso de WebGL perdido: por cima de tudo, até do tour */
+  #semgl { z-index: 1000; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 32px)); padding: 18px 20px; text-align: center; }
+  #semgl p { margin: 0 0 12px; line-height: 1.45; }
+  #semgl button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: var(--fundo); font: inherit; font-weight: 600; cursor: pointer; }
   .maplibregl-ctrl-attrib { display: none; }
 
   #alca { display: none; }
@@ -823,6 +827,9 @@ const I18N = {
     mapa: 'Mapa do sistema elétrico brasileiro',
     carregando: 'Carregando as usinas e a rede de transmissão…',
     semDS: 'Este navegador não descomprime os dados embutidos (falta DecompressionStream). Use um Chrome, Firefox ou Safari recente.',
+    semGL: 'Este navegador não abriu o WebGL, que o mapa usa para desenhar. Tente outro navegador ou ative a aceleração de hardware.',
+    glPerdido: 'O WebGL parou, em geral por falta de memória no aparelho. Recarregue para voltar ao mapa.',
+    recarregar: 'Recarregar',
     lado: 'Camadas e legenda',
     alca: 'Mostrar ou esconder camadas e legenda',
     h1: 'A energia elétrica do Brasil',
@@ -937,6 +944,9 @@ const I18N = {
     mapa: 'Map of Brazil’s power system',
     carregando: 'Loading power plants and the transmission grid…',
     semDS: 'This browser cannot decompress the embedded data (DecompressionStream is missing). Please use a recent Chrome, Firefox or Safari.',
+    semGL: 'This browser could not start WebGL, which the map needs to draw. Try another browser or turn on hardware acceleration.',
+    glPerdido: 'WebGL stopped, usually because the device ran out of memory. Reload to get the map back.',
+    recarregar: 'Reload',
     lado: 'Layers and legend',
     alca: 'Show or hide layers and legend',
     h1: 'Brazil’s power system',
@@ -1100,6 +1110,12 @@ const COMB_EN = {
     $('#carregando').textContent = t('semDS');
     return;
   }
+  // sem WebGL o mapa não desenha: aviso na tela em vez de um erro solto (e nem baixa os dados)
+  const temGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
+  if (!temGL()) {
+    $('#carregando').textContent = t('semGL');
+    return;
+  }
 
   /* ---------- tema: sempre escuro (o <html> já nasce com data-theme="dark") ---------- */
   document.documentElement.setAttribute('data-theme', 'dark');
@@ -1212,6 +1228,15 @@ const COMB_EN = {
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': cor('--fundo') } }] },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-right');
+  // contexto WebGL perdido (memória do aparelho): o mapa fica vazio, então aviso e botão de recarregar
+  map.on('webglcontextlost', () => {
+    if ($('#semgl')) return;
+    const el = Object.assign(document.createElement('div'), { id: 'semgl', className: 'painel' });
+    el.setAttribute('role', 'alert');
+    el.append(Object.assign(document.createElement('p'), { textContent: t('glPerdido') }),
+      Object.assign(document.createElement('button'), { type: 'button', textContent: t('recarregar'), onclick: () => location.reload() }));
+    document.body.append(el);
+  });
   // céu e neblina no horizonte, nas cores do tema: inclinada, a vista ganha profundidade em vez de um corte seco
   const ceu = () => ({ 'sky-color': cor('--fundo'), 'horizon-color': cor('--terra'), 'fog-color': cor('--fundo'),
     'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.35, 'atmosphere-blend': 0 });
